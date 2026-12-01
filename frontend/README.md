@@ -31,12 +31,14 @@ Copia `.env.example` como `.env` si todavía no existe y configura:
 ```dotenv
 VITE_USE_MOCK_API=false
 VITE_API_BASE_URL=http://127.0.0.1:8000
-VITE_ENABLE_UNAPPROVED_ENDPOINTS=false
+VITE_ENABLE_UNAPPROVED_ENDPOINTS=true
 ```
 
 `VITE_USE_MOCK_API=false` activa las solicitudes al backend; la URL debe apuntar
-al puerto `8000`. Los endpoints experimentales permanecen desactivados mientras
-`VITE_ENABLE_UNAPPROVED_ENDPOINTS=false`.
+al puerto `8000`. `VITE_ENABLE_UNAPPROVED_ENDPOINTS=true` habilita las rutas de
+búsqueda y populares del catálogo.
 
-La ruta `POST /api/recommendations` responde actualmente `501` hasta completar
-T14. El frontend no debe tratar esa respuesta como recomendaciones disponibles.
+El catálogo usa `GET /api/genres`, `GET /api/series/search`,
+`GET /api/series/popular` y `GET /api/series/{source}/{id}`. La generación
+conversacional (`POST /api/recommendations`) sigue pendiente de T14 y responde
+`501` hasta que se implemente.
