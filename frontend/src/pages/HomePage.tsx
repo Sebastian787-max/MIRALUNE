@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { MoonLogo } from '../components/MoonLogo';
 import { GenreChips } from '../features/series/GenreChips';
 import { SeriesDetail } from '../features/series/SeriesDetail';
+import { DeviceTiltControl } from '../features/series/DeviceTiltControl';
 import { SeriesRow } from '../features/series/SeriesRow';
 import { SeriesSearch } from '../features/series/SeriesSearch';
 import type {
@@ -105,10 +106,13 @@ export function HomePage({ tasteProfile, onRedoTasteProfile }: HomePageProps) {
           <p className={styles.heroSubtitle}>
             Recomendaciones inteligentes de series
           </p>
-          <SeriesSearch
-            onSelect={selectSeries}
-            onSearchSelect={(series) => handleSelect(series, 'search')}
-          />
+          <div className={styles.heroActions}>
+            <SeriesSearch
+              onSelect={selectSeries}
+              onSearchSelect={(series) => handleSelect(series, 'search')}
+            />
+          </div>
+          <DeviceTiltControl />
           <button
             type="button"
             className={styles.redoButton}

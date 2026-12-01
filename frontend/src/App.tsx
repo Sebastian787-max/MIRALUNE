@@ -1,4 +1,7 @@
 import { useCallback, useState } from 'react';
+import styles from './App.module.css';
+import { StarfieldBackground } from './components/StarfieldBackground';
+import { AmbientMoodProvider } from './context/AmbientMoodContext';
 import { TasteQuestionnaire } from './features/onboarding/TasteQuestionnaire';
 import { SplashIntro } from './features/intro/SplashIntro';
 import { HomePage } from './pages/HomePage';
@@ -32,9 +35,12 @@ function App() {
   }, []);
 
   return (
-    <>
-      {/* La página carga sus datos detrás de la intro; inert la aísla mientras tanto. */}
-      <div inert={isIntroVisible}>
+    <AmbientMoodProvider>
+      <StarfieldBackground />
+      <div
+        className={`${styles.content} ${isIntroVisible ? styles.hidden : ''}`}
+        inert={isIntroVisible}
+      >
         {tasteProfile ? (
           <HomePage
             tasteProfile={tasteProfile}
@@ -45,7 +51,7 @@ function App() {
         )}
       </div>
       {isIntroVisible && <SplashIntro onFinish={finishIntro} />}
-    </>
+    </AmbientMoodProvider>
   );
 }
 

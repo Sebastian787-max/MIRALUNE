@@ -7,13 +7,28 @@
 
 .card {
   position: relative;
+  isolation: isolate;
   padding: clamp(var(--space-md), 4vw, var(--space-lg));
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background:
     radial-gradient(circle at 0% 0%, rgb(118 84 238 / 0.22), transparent 55%),
     rgb(24 16 62 / 0.7);
-  box-shadow: var(--glow-soft);
+  box-shadow: 0 4px 8px rgb(118 84 238 / 0.35);
+}
+
+.card::before {
+  position: absolute;
+  z-index: -1;
+  inset: -10%;
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(ellipse at 18% 24%, var(--glow-1), transparent 62%),
+    radial-gradient(ellipse at 82% 76%, var(--glow-2), transparent 58%);
+  content: '';
+  filter: blur(26px);
+  opacity: 0.3;
+  pointer-events: none;
 }
 
 .close {
