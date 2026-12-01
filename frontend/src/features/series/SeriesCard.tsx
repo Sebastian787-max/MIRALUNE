@@ -22,10 +22,10 @@ export function SeriesCard({ series, reason, onSelect }: SeriesCardProps) {
       <span className={styles.posterFrame}>
         <SeriesPoster
           title={series.title}
-          posterUrl={series.posterUrl}
+          posterUrl={series.posterUrl ?? undefined}
           className={styles.poster}
         />
-        {series.rating && (
+        {series.rating !== null && series.rating !== undefined && (
           <span className={styles.rating}>
             <span aria-hidden="true">★ </span>
             <span className="visually-hidden">Valoración </span>

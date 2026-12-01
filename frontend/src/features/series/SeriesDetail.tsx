@@ -73,7 +73,7 @@ export function SeriesDetail({
           <div className={styles.layout}>
             <SeriesPoster
               title={detail.state.data.title}
-              posterUrl={detail.state.data.posterUrl}
+              posterUrl={detail.state.data.posterUrl ?? undefined}
               alt={`Carátula de ${detail.state.data.title}`}
               className={styles.poster}
             />
@@ -81,11 +81,12 @@ export function SeriesDetail({
               <h2 className={styles.title}>{detail.state.data.title}</h2>
               <p className={styles.meta}>
                 <span>{getReleaseYear(detail.state.data.firstAirDate)}</span>
-                <span className={styles.rating}>
-                  {detail.state.data.rating
-                    ? `★ ${formatRating(detail.state.data.rating)}`
-                    : 'Sin valoración'}
-                </span>
+                {detail.state.data.rating !== null &&
+                  detail.state.data.rating !== undefined && (
+                    <span className={styles.rating}>
+                      ★ {formatRating(detail.state.data.rating)}
+                    </span>
+                  )}
               </p>
               <ul className={styles.genres} aria-label="Géneros">
                 {detail.state.data.genres.map((genre) => (

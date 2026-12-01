@@ -1,1 +1,0 @@
-"""Miralune backend application."""
