@@ -2,6 +2,7 @@ import { useId } from 'react';
 
 interface MoonLogoProps {
   className?: string;
+  playClassName?: string;
 }
 
 /** Destello de cuatro puntas centrado en (0, 0), de radio 6. */
@@ -25,7 +26,7 @@ const ORBIT_FRONT = 'M-10 60 A60 15 0 0 0 110 60';
  * La luna queda centrada en el viewBox para que las animaciones giren y escalen sobre ella.
  * Decorativo (aria-hidden).
  */
-export function MoonLogo({ className }: MoonLogoProps) {
+export function MoonLogo({ className, playClassName }: MoonLogoProps) {
   // useId puede incluir caracteres que rompen url(#id) en SVG.
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const gradientId = `moon-gradient-${id}`;
@@ -79,6 +80,7 @@ export function MoonLogo({ className }: MoonLogoProps) {
         mask={`url(#${maskId})`}
       />
       <path
+        className={playClassName}
         d="M53 37 L70 48 L53 59 Z"
         fill={`url(#${gradientId})`}
         stroke={`url(#${gradientId})`}

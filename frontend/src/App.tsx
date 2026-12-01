@@ -1,4 +1,7 @@
 import { useCallback, useState } from 'react';
+import styles from './App.module.css';
+import { StarfieldBackground } from './components/StarfieldBackground';
+import { AmbientMoodProvider } from './context/AmbientMoodContext';
 import { SplashIntro } from './features/intro/SplashIntro';
 import { HomePage } from './pages/HomePage';
 import { markIntroSeen, shouldShowIntro } from './services/introSession';
@@ -12,13 +15,16 @@ function App() {
   }, []);
 
   return (
-    <>
-      {/* La página carga sus datos detrás de la intro; inert la aísla mientras tanto. */}
-      <div inert={isIntroVisible}>
+    <AmbientMoodProvider>
+      <StarfieldBackground />
+      <div
+        className={`${styles.content} ${isIntroVisible ? styles.hidden : ''}`}
+        inert={isIntroVisible}
+      >
         <HomePage />
       </div>
       {isIntroVisible && <SplashIntro onFinish={finishIntro} />}
-    </>
+    </AmbientMoodProvider>
   );
 }
 

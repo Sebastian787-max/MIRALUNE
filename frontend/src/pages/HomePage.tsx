@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { MoonLogo } from '../components/MoonLogo';
 import { GenreChips } from '../features/series/GenreChips';
 import { SeriesDetail } from '../features/series/SeriesDetail';
+import { DeviceTiltControl } from '../features/series/DeviceTiltControl';
 import { SeriesRow } from '../features/series/SeriesRow';
 import { SeriesSearch } from '../features/series/SeriesSearch';
 import { useAsync } from '../hooks/useAsync';
@@ -49,8 +50,9 @@ export function HomePage() {
   else if (byGenre.state.status === 'idle')
     byGenreState = { status: 'success', data: [] };
 
-  const handleSelect = (series: Series) =>
+  const handleSelect = (series: Series) => {
     setSelected({ source: series.source, id: series.id });
+  };
 
   // Lleva la vista y el foco a la ficha al elegir una serie (útil desde los carruseles).
   useEffect(() => {
@@ -79,7 +81,10 @@ export function HomePage() {
           <p className={styles.heroSubtitle}>
             Recomendaciones inteligentes de series
           </p>
-          <SeriesSearch onSelect={handleSelect} />
+          <div className={styles.heroActions}>
+            <SeriesSearch onSelect={handleSelect} />
+          </div>
+          <DeviceTiltControl />
           {IS_MOCK_API && (
             <p className={styles.demoNotice} role="note">
               Modo demostración: las series son ficticias y los datos,

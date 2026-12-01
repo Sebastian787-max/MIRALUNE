@@ -158,7 +158,9 @@ export async function requestRecommendations(
 }
 
 export function getSeries(ref: SeriesRef, signal?: AbortSignal) {
-  if (IS_MOCK_API) return mockSeriesApi.getSeries(ref, signal);
+  if (IS_MOCK_API || ref.source === 'demo') {
+    return mockSeriesApi.getSeries(ref, signal);
+  }
   return request<Series>(
     `/api/series/${encodeURIComponent(ref.source)}/${encodeURIComponent(ref.id)}`,
     { signal },
@@ -177,7 +179,9 @@ export async function getRecommendations(
   seed: SeriesRef | null,
   signal?: AbortSignal,
 ): Promise<Recommendation[]> {
-  if (IS_MOCK_API) return mockSeriesApi.getRecommendations(seed, signal);
+  if (IS_MOCK_API || seed?.source === 'demo') {
+    return mockSeriesApi.getRecommendations(seed, signal);
+  }
 
   let message = 'Recomiéndame series de televisión populares y bien valoradas.';
   let preferences: Preferences | undefined;

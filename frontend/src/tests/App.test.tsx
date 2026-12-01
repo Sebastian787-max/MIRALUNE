@@ -6,15 +6,21 @@ import App from '../App';
 beforeEach(() => sessionStorage.clear());
 
 test('la intro se puede saltar y no se repite en la misma sesión', async () => {
-  const { unmount } = render(<App />);
+  const { container, unmount } = render(<App />);
+  const starfield = container.querySelector('canvas');
+
+  expect(starfield).toBeInTheDocument();
 
   await userEvent.click(screen.getByRole('button', { name: 'Saltar' }));
 
-  await waitFor(() =>
-    expect(
-      screen.queryByRole('button', { name: 'Saltar' }),
-    ).not.toBeInTheDocument(),
+  await waitFor(
+    () =>
+      expect(
+        screen.queryByRole('button', { name: 'Saltar' }),
+      ).not.toBeInTheDocument(),
+    { timeout: 3000 },
   );
+  expect(container.querySelector('canvas')).toBe(starfield);
   expect(sessionStorage.getItem('miralune:introSeen')).toBe('true');
 
   unmount();

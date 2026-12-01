@@ -1,0 +1,23 @@
+.content {
+  position: relative;
+  z-index: 1;
+  min-height: 100dvh;
+}
+
+.hidden {
+  visibility: hidden;
+}
+
+:global(html[data-landing-shake='true']) .content {
+  transform: translate3d(
+    var(--intro-shake-x, 0px),
+    var(--intro-shake-y, 0px),
+    0
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :global(html[data-landing-shake='true']) .content {
+    transform: none;
+  }
+}

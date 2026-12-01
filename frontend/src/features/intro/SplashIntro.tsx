@@ -1,5 +1,6 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { MoonLogo } from '../../components/MoonLogo';
+import { INTRO_EFFECTS } from '../../config/visualEffects';
 import { prefersReducedMotion } from '../../utils/motion';
 import styles from './SplashIntro.module.css';
 
@@ -11,8 +12,6 @@ interface SplashIntroProps {
 const INTRO_MS = 9400;
 const REDUCED_INTRO_MS = 1800;
 const EXIT_MS = 700;
-const TRAIL_LENGTH = 7;
-const RING_COUNT = 3;
 
 const WELCOME_TEXT = 'BIENVENIDO A';
 const WELCOME_START_S = 6.2;
@@ -54,12 +53,22 @@ function Letters({
 }
 
 /**
- * Intro animada (~10 s) solo con CSS y SVG: la luna vuela como una nave, rebota,
- * el play se abre con un destello y aparece el título letra por letra.
+ * Intro animada (~10 s): la luna vuela como una nave, rebota, el play se abre
+ * con un destello y aparece el título letra por letra sobre el cielo compartido.
  */
 export function SplashIntro({ onFinish }: SplashIntroProps) {
-  const [isReducedMotion] = useState(prefersReducedMotion);
+  const [isReducedMotion, setIsReducedMotion] = useState(prefersReducedMotion);
   const [isLeaving, setIsLeaving] = useState(false);
+
+  useEffect(() => {
+    const preference = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    if (!preference) return;
+    const handlePreferenceChange = (event: MediaQueryListEvent) =>
+      setIsReducedMotion(event.matches);
+    preference.addEventListener('change', handlePreferenceChange);
+    return () =>
+      preference.removeEventListener('change', handlePreferenceChange);
+  }, []);
 
   useEffect(() => {
     const timer = setTimeout(
@@ -80,44 +89,31 @@ export function SplashIntro({ onFinish }: SplashIntroProps) {
     isReducedMotion ? styles.reduced : '',
     isLeaving ? styles.leaving : '',
   ].join(' ');
+  const introStyle = {
+    '--charge-duration': `${INTRO_EFFECTS.chargeDurationMs}ms`,
+    '--charge-start': `${
+      INTRO_EFFECTS.starReleaseAtMs - INTRO_EFFECTS.chargeDurationMs
+    }ms`,
+    '--release-at': `${INTRO_EFFECTS.starReleaseAtMs}ms`,
+  } as CSSProperties;
 
   return (
-    <section className={className} aria-label="Bienvenida a MiraLune">
-      <div className={styles.stars} aria-hidden="true" />
-      <div
-        className={`${styles.stars} ${styles.starsFar}`}
-        aria-hidden="true"
-      />
-
+    <section
+      className={className}
+      style={introStyle}
+      data-intro-active={isLeaving ? 'false' : 'true'}
+      aria-label="Bienvenida a MiraLune"
+    >
       <div className={styles.stage} aria-hidden="true">
-        {!isReducedMotion &&
-          Array.from({ length: TRAIL_LENGTH }, (_, index) => (
-            <div
-              key={index}
-              className={`${styles.flight} ${styles.trail}`}
-              style={{ '--trail': index } as CSSProperties}
-            >
-              <span className={styles.trailDot} />
-            </div>
-          ))}
-
         <div className={styles.dock}>
           <div className={styles.flight}>
             <div className={styles.ship}>
-              <MoonLogo className={styles.moon} />
+              <div className={styles.stretch} data-intro-moon>
+                <MoonLogo className={styles.moon} playClassName={styles.play} />
+              </div>
             </div>
           </div>
         </div>
-
-        <span className={styles.shockwave} />
-        <span className={styles.flash} />
-        {Array.from({ length: RING_COUNT }, (_, index) => (
-          <span
-            key={index}
-            className={styles.ring}
-            style={{ '--ring': index } as CSSProperties}
-          />
-        ))}
       </div>
 
       <div className={styles.text}>

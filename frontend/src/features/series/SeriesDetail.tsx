@@ -1,6 +1,8 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
 import { ErrorMessage } from '../../components/ErrorMessage';
 import { Skeleton } from '../../components/Skeleton';
+import { getMoodForGenres } from '../../config/visualEffects';
+import { useAmbientMood } from '../../context/AmbientMoodContext';
 import { useAsync } from '../../hooks/useAsync';
 import {
   getRecommendations,
@@ -11,6 +13,7 @@ import {
 import { formatRating, getReleaseYear } from '../../utils/seriesFormat';
 import { SeriesPoster } from './SeriesPoster';
 import { SeriesRow } from './SeriesRow';
+import { usePosterGlow } from './usePosterGlow';
 import styles from './SeriesDetail.module.css';
 
 interface SeriesDetailProps {
@@ -35,11 +38,22 @@ export function SeriesDetail({
   );
   const detail = useAsync(loadDetail);
   const similar = useAsync(loadSimilar);
+  const activeSeries =
+    detail.state.status === 'success' ? detail.state.data : null;
+  const glowStyle = usePosterGlow(activeSeries);
+  const { setMood } = useAmbientMood();
+
+  useEffect(() => {
+    if (!activeSeries) return;
+    setMood(getMoodForGenres(activeSeries.genres));
+    return () => setMood('default');
+  }, [activeSeries, setMood]);
 
   return (
     <div className={styles.wrapper}>
       <article
         className={styles.card}
+        style={glowStyle}
         aria-busy={detail.state.status === 'loading'}
       >
         <button
