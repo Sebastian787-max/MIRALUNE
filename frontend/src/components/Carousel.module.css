@@ -1,0 +1,61 @@
+.carousel {
+  position: relative;
+}
+
+.track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: clamp(140px, 38vw, 180px);
+  gap: var(--space-md);
+  margin: 0;
+  /* Espacio para que el glow y la elevación de las tarjetas no se recorten. */
+  padding: var(--space-sm) var(--space-xs) var(--space-md);
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-night-700) transparent;
+}
+
+.track > li {
+  scroll-snap-align: start;
+}
+
+.arrow {
+  position: absolute;
+  top: 40%;
+  z-index: 1;
+  display: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: rgb(9 7 30 / 0.85);
+  color: var(--color-lavender);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.arrow:hover {
+  background: var(--color-night-800);
+  box-shadow: var(--glow-soft);
+}
+
+.previous {
+  left: -0.75rem;
+}
+
+.next {
+  right: -0.75rem;
+}
+
+/* En pantallas táctiles se desliza con el dedo; las flechas solo aparecen con puntero fino. */
+@media (hover: hover) and (pointer: fine) {
+  .arrow {
+    display: block;
+  }
+}

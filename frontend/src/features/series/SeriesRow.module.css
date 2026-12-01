@@ -1,0 +1,41 @@
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.heading {
+  margin: 0;
+  font-size: clamp(1.15rem, 3vw, 1.4rem);
+  font-weight: 600;
+}
+
+.empty {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+/* Misma geometría que el carrusel para que no haya salto al terminar la carga. */
+.loading {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: clamp(140px, 38vw, 180px);
+  gap: var(--space-md);
+  padding: var(--space-sm) var(--space-xs) var(--space-md);
+  overflow: hidden;
+}
+
+.skeletonCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.skeletonPoster {
+  aspect-ratio: 2 / 3;
+}
+
+.skeletonLine {
+  width: 75%;
+  height: 0.9rem;
+}
