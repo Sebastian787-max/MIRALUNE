@@ -172,21 +172,44 @@ export function getGenres(signal?: AbortSignal) {
   );
 }
 
-/** Conserva los datos de demostración; el uso real depende de UI conversacional. */
-export function getRecommendations(
+/** Carga recomendaciones personalizadas desde el backend real o de demostración. */
+export async function getRecommendations(
   seed: SeriesRef | null,
   signal?: AbortSignal,
-) {
+): Promise<Recommendation[]> {
   if (IS_MOCK_API) return mockSeriesApi.getRecommendations(seed, signal);
-  return Promise.reject(
-    new ApiError(
-      'La pantalla conversacional todavía no está disponible.',
-      'RECOMMENDATION_UI_PENDING',
-    ),
+
+  let message = 'Recomiéndame series de televisión populares y bien valoradas.';
+  let preferences: Preferences | undefined;
+  if (seed) {
+    const baseSeries = await getSeries(seed, signal);
+    message = `Recomiéndame series parecidas a «${baseSeries.title}».`;
+    preferences = {
+      genres: baseSeries.genres,
+      excludedGenres: [],
+      minYear: null,
+      maxYear: null,
+      description: null,
+    };
+  }
+
+  const response = await requestRecommendations(
+    { message, preferences },
+    signal,
+  );
+  if (response.type === 'clarification' || response.type === 'out_of_scope') {
+    throw new ApiError(
+      response.message,
+      `RECOMMENDATION_${response.type.toUpperCase()}`,
+    );
+  }
+  return response.recommendations.filter(
+    ({ series }) =>
+      !seed || series.source !== seed.source || series.id !== seed.id,
   );
 }
 
-/** Endpoint pendiente de decisión: no se llama en modo real por defecto. */
+/** Busca series verificadas cuando el modo API está habilitado. */
 export async function searchSeries(text: string, signal?: AbortSignal) {
   if (IS_MOCK_API) return mockSeriesApi.searchSeries(text, signal);
   ensureApprovedEndpointFeature();
@@ -197,7 +220,7 @@ export async function searchSeries(text: string, signal?: AbortSignal) {
   ).then((body) => body.results);
 }
 
-/** Endpoint pendiente de decisión: no se llama en modo real por defecto. */
+/** Carga series populares del catálogo cuando el modo API está habilitado. */
 export async function getPopularSeries(
   genreId: number | null,
   signal?: AbortSignal,

@@ -4,12 +4,16 @@ import { GenreChips } from '../features/series/GenreChips';
 import { SeriesDetail } from '../features/series/SeriesDetail';
 import { SeriesRow } from '../features/series/SeriesRow';
 import { SeriesSearch } from '../features/series/SeriesSearch';
+import type {
+  SessionInteraction,
+  TasteProfile,
+} from '../features/recommendations/tasteProfile';
 import { useAsync } from '../hooks/useAsync';
+import { useRecommendations } from '../hooks/useRecommendations';
 import {
   IS_MOCK_API,
   getGenres,
   getPopularSeries,
-  getRecommendations,
   type Series,
   type SeriesRef,
 } from '../services/seriesService';
@@ -17,17 +21,29 @@ import { prefersReducedMotion } from '../utils/motion';
 import styles from './HomePage.module.css';
 
 // Cargadores a nivel de módulo: identidad estable, así useAsync no repite la solicitud.
-const loadForYou = (signal: AbortSignal) => getRecommendations(null, signal);
 const loadPopular = (signal: AbortSignal) => getPopularSeries(null, signal);
 
-export function HomePage() {
+interface HomePageProps {
+  tasteProfile: TasteProfile;
+  onRedoTasteProfile: () => void;
+}
+
+export function HomePage({ tasteProfile, onRedoTasteProfile }: HomePageProps) {
   const [selected, setSelected] = useState<SeriesRef | null>(null);
   const [chosenGenreId, setChosenGenreId] = useState<number | null>(null);
+  const [interactions, setInteractions] = useState<SessionInteraction[]>([]);
   const detailRef = useRef<HTMLElement>(null);
 
-  const forYou = useAsync(loadForYou);
   const popular = useAsync(loadPopular);
   const genres = useAsync(getGenres);
+  const availableGenres =
+    genres.state.status === 'success' ? genres.state.data : [];
+  const forYou = useRecommendations(
+    tasteProfile,
+    interactions,
+    availableGenres,
+    genres.state.status !== 'loading',
+  );
 
   // Sin elección del usuario se muestra el primer género disponible.
   const genreId =
@@ -49,8 +65,18 @@ export function HomePage() {
   else if (byGenre.state.status === 'idle')
     byGenreState = { status: 'success', data: [] };
 
-  const handleSelect = (series: Series) =>
+  const selectSeries = (series: Series) => {
+    handleSelect(series, 'selection');
+  };
+  const handleSelect = (
+    series: Series,
+    reason: 'search' | 'selection' = 'selection',
+  ) => {
+    setInteractions((current) =>
+      [...current, { series, reason, at: Date.now() }].slice(-5),
+    );
     setSelected({ source: series.source, id: series.id });
+  };
 
   // Lleva la vista y el foco a la ficha al elegir una serie (útil desde los carruseles).
   useEffect(() => {
@@ -79,7 +105,17 @@ export function HomePage() {
           <p className={styles.heroSubtitle}>
             Recomendaciones inteligentes de series
           </p>
-          <SeriesSearch onSelect={handleSelect} />
+          <SeriesSearch
+            onSelect={selectSeries}
+            onSearchSelect={(series) => handleSelect(series, 'search')}
+          />
+          <button
+            type="button"
+            className={styles.redoButton}
+            onClick={onRedoTasteProfile}
+          >
+            Rehacer mis gustos
+          </button>
           {IS_MOCK_API && (
             <p className={styles.demoNotice} role="note">
               Modo demostración: las series son ficticias y los datos,
@@ -98,7 +134,7 @@ export function HomePage() {
             <SeriesDetail
               key={`${selected.source}-${selected.id}`}
               seriesRef={selected}
-              onSelect={handleSelect}
+              onSelect={selectSeries}
               onClose={() => setSelected(null)}
             />
           </section>
@@ -106,9 +142,17 @@ export function HomePage() {
 
         <SeriesRow
           title="Recomendadas para ti"
-          state={forYou.state}
+          state={
+            forYou.state.status === 'success'
+              ? {
+                  status: 'success',
+                  data: forYou.state.data.recommendations,
+                }
+              : forYou.state
+          }
           onRetry={forYou.retry}
-          onSelect={handleSelect}
+          onSelect={selectSeries}
+          subtitle={forYou.profile.subtitle}
         />
         <SeriesRow
           title="Populares"
