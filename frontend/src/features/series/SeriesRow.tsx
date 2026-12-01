@@ -14,6 +14,7 @@ interface SeriesRowProps {
   onSelect: (series: Series) => void;
   /** Controles bajo el título, p. ej. los chips de género. */
   toolbar?: ReactNode;
+  subtitle?: string;
   emptyMessage?: string;
 }
 
@@ -29,6 +30,7 @@ export function SeriesRow({
   onRetry,
   onSelect,
   toolbar,
+  subtitle,
   emptyMessage = 'No hay series para mostrar por ahora.',
 }: SeriesRowProps) {
   const headingId = useId();
@@ -69,6 +71,7 @@ export function SeriesRow({
       <h2 id={headingId} className={styles.heading}>
         {title}
       </h2>
+      {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
       {toolbar}
       {content}
     </section>

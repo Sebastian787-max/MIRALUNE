@@ -10,10 +10,11 @@ const MIN_QUERY_LENGTH = 2;
 
 interface SeriesSearchProps {
   onSelect: (series: Series) => void;
+  onSearchSelect?: (series: Series) => void;
 }
 
 /** Buscador con autocompletado (patrón combobox de WAI-ARIA). */
-export function SeriesSearch({ onSelect }: SeriesSearchProps) {
+export function SeriesSearch({ onSelect, onSearchSelect }: SeriesSearchProps) {
   const [query, setQuery] = useState('');
   const [isOpen, setIsOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
@@ -37,7 +38,8 @@ export function SeriesSearch({ onSelect }: SeriesSearchProps) {
   const isPanelVisible = isOpen && trimmedQuery.length >= MIN_QUERY_LENGTH;
 
   const choose = (series: Series) => {
-    onSelect(series);
+    if (onSearchSelect) onSearchSelect(series);
+    else onSelect(series);
     setQuery(series.title);
     setIsOpen(false);
     setActiveIndex(-1);

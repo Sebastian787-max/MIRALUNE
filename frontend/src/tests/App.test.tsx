@@ -4,8 +4,9 @@ import { beforeEach, expect, test } from 'vitest';
 import App from '../App';
 
 beforeEach(() => sessionStorage.clear());
+beforeEach(() => localStorage.clear());
 
-test('la intro se puede saltar y no se repite en la misma sesión', async () => {
+test('la intro termina en el cuestionario y no se repite', async () => {
   const { unmount } = render(<App />);
 
   await userEvent.click(screen.getByRole('button', { name: 'Saltar' }));
@@ -23,15 +24,24 @@ test('la intro se puede saltar y no se repite en la misma sesión', async () => 
     screen.queryByRole('button', { name: 'Saltar' }),
   ).not.toBeInTheDocument();
   expect(
-    screen.getByRole('heading', {
-      level: 1,
-      name: /Encuentra tu próxima serie/,
-    }),
+    screen.getByRole('heading', { name: '¿Qué géneros te gustan?' }),
   ).toBeInTheDocument();
 });
 
 test('muestra las secciones de recomendación con datos simulados', async () => {
   sessionStorage.setItem('miralune:introSeen', 'true');
+  localStorage.setItem(
+    'miralune:tasteProfile',
+    JSON.stringify({
+      genres: [],
+      era: 'any',
+      length: 'any',
+      pace: 'balanced',
+      tone: [],
+      seedSeries: [],
+      skipped: true,
+    }),
+  );
   render(<App />);
 
   for (const title of ['Recomendadas para ti', 'Populares', 'Por género']) {
@@ -45,4 +55,18 @@ test('muestra las secciones de recomendación con datos simulados', async () => 
   expect(
     await screen.findByRole('button', { name: 'Drama', pressed: true }),
   ).toBeInTheDocument();
+  expect(
+    screen.getByRole('button', { name: 'Rehacer mis gustos' }),
+  ).toBeInTheDocument();
+});
+
+test('omitir el cuestionario muestra recomendaciones populares', async () => {
+  sessionStorage.setItem('miralune:introSeen', 'true');
+  render(<App />);
+
+  await userEvent.click(screen.getByRole('button', { name: 'Omitir' }));
+  expect(
+    await screen.findByText('Series populares para empezar'),
+  ).toBeInTheDocument();
+  expect(localStorage.getItem('miralune:tasteProfile')).not.toBeNull();
 });
