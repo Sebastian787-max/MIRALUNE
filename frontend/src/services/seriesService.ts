@@ -77,7 +77,7 @@ export class ApiError extends Error {
 
 export const IS_MOCK_API = import.meta.env.VITE_USE_MOCK_API !== 'false';
 const API_BASE_URL: string =
-  import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000';
+  import.meta.env.VITE_API_BASE_URL ?? 'http://127.0.0.1:8000';
 const UNAPPROVED_ENDPOINTS_ENABLED =
   import.meta.env.VITE_ENABLE_UNAPPROVED_ENDPOINTS === 'true';
 
