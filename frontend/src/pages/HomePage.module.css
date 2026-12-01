@@ -71,6 +71,16 @@
   font-size: 0.8rem;
 }
 
+.redoButton {
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-night-800);
+  color: var(--color-lavender);
+  cursor: pointer;
+  font: inherit;
+}
+
 .detail {
   scroll-margin-top: var(--space-md);
 }
