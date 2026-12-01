@@ -115,6 +115,98 @@ describe('requestRecommendations', () => {
   });
 });
 
+describe('getRecommendations', () => {
+  test('solicita recomendaciones populares al backend en modo real', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          type: 'recommendations',
+          message: 'Opciones para ti.',
+          preferences: defaultPreferences,
+          recommendations: [],
+        }),
+        { status: 200 },
+      ),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    const { getRecommendations } = await loadRealServices();
+
+    await getRecommendations(null);
+
+    expect(fetchMock).toHaveBeenCalledOnce();
+    expect(fetchMock.mock.calls[0]?.[0]).toBe(
+      'http://localhost:8000/api/recommendations',
+    );
+    expect(
+      JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body)),
+    ).toMatchObject({
+      message: 'Recomiéndame series de televisión populares y bien valoradas.',
+    });
+  });
+
+  test('usa los géneros y el título de la ficha al pedir series parecidas', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            id: 'seed',
+            source: 'tmdb',
+            title: 'Serie base',
+            firstAirDate: '2022-01-01',
+            genres: ['Drama'],
+          }),
+          { status: 200 },
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            type: 'recommendations',
+            message: 'Una serie similar.',
+            preferences: defaultPreferences,
+            recommendations: [
+              {
+                series: {
+                  id: 'seed',
+                  source: 'tmdb',
+                  title: 'Serie base',
+                  firstAirDate: '2022-01-01',
+                  genres: ['Drama'],
+                },
+                reason: 'Es la serie de referencia.',
+              },
+              {
+                series: {
+                  id: 'other',
+                  source: 'tmdb',
+                  title: 'Otra serie',
+                  firstAirDate: '2023-01-01',
+                  genres: ['Drama'],
+                },
+                reason: 'Comparte el género.',
+              },
+            ],
+          }),
+          { status: 200 },
+        ),
+      );
+    vi.stubGlobal('fetch', fetchMock);
+    const { getRecommendations } = await loadRealServices();
+
+    const result = await getRecommendations({ source: 'tmdb', id: 'seed' });
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(
+      JSON.parse(String(fetchMock.mock.calls[1]?.[1]?.body)),
+    ).toMatchObject({
+      message: 'Recomiéndame series parecidas a «Serie base».',
+      preferences: { genres: ['Drama'] },
+    });
+    expect(result.map(({ series }) => series.id)).toEqual(['other']);
+  });
+});
+
 test('usa id string en la ruta codificada de detalle', async () => {
   const fetchMock = vi.fn().mockResolvedValue(
     new Response(
