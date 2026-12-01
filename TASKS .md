@@ -1,6 +1,6 @@
 # TASKS.md — Miralune
 
-> **Etapa SDD:** planificación de tareas e implementación  
+> **Etapa SDD:** 5. Tareas e implementación  
 > **Propósito:** dividir el plan en tareas pequeñas, ordenadas y verificables.
 
 | Campo | Valor |
@@ -47,7 +47,7 @@ Organizar la construcción de Miralune conforme a PLAN.md y PROJECT_SPEC.md, amb
 
 **Actividades:**
 
-- [ ] Confirmar alcance móvil, ausencia de cuentas y base de datos propia; ajustar la constitución.
+- [ ] Confirmar alcance móvil, ausencia de cuentas y ausencia de base de datos propia; verificar que la constitución lo refleje.
 - [ ] Acordar RN-05, límites de contexto, rendimiento y criterios de prueba.
 - [ ] Registrar aprobación de ambos responsables.
 
@@ -84,7 +84,7 @@ Organizar la construcción de Miralune conforme a PLAN.md y PROJECT_SPEC.md, amb
 
 **Actividades:**
 
-- [ ] Confirmar TypeScript, FastAPI, REST, localStorage y herramientas de pruebas.
+- [ ] Aprobar la matriz de tecnologías de PLAN.md §3 (TypeScript, FastAPI, REST, localStorage, TMDB, API de Claude, herramientas de pruebas) y fijar versiones exactas con lockfiles.
 - [ ] Acordar versiones, estrategia de recomendación y control de versiones.
 - [ ] Aprobar plan y tareas antes de iniciar código.
 
