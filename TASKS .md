@@ -117,16 +117,18 @@ Organizar la construcción de Miralune conforme a PLAN.md y PROJECT_SPEC.md, amb
 - **Archivos afectados:** `frontend/package.json`, `frontend/src/`.
 - **Dependencias:** T04.
 - **Responsable:** Por asignar (equipo).
-- **Estado:** Pendiente.
+- **Estado:** En revisión (2026-11-30). Pendiente: revisión del otro integrante y aprobación de T03 para las versiones fijadas.
 
 **Actividades:**
 
-- [ ] Inicializar proyecto con lenguaje aprobado.
-- [ ] Configurar herramientas de formato y pruebas.
+- [x] Inicializar proyecto con lenguaje aprobado (React 19.3.1, TypeScript 6.0.3, Vite 8.1.7; versiones exactas en `package.json` y `package-lock.json`).
+- [x] Configurar herramientas de formato y pruebas (Prettier 3.10, ESLint 9.39 con typescript-eslint, react-hooks y jsx-a11y; Vitest 4.1 + Testing Library + jsdom 29).
 
 **Resultado esperado y criterio de finalización:** Frontend inicial ejecutable y compilable.
 
-**Evidencia prevista:** Registro de ejecución y compilación. Pendiente de obtención.
+**Evidencia obtenida (2026-11-30, Node 24.14):** `npm run lint` sin errores; `npm run format:check` correcto; `npm test` 1/1 prueba superada (`src/tests/App.test.tsx`); `npm run build` compilado sin errores; `npm run dev` responde HTTP 200 con la vista inicial. Se incluye la base visual espacial/nocturna (variables CSS en `src/index.css`) que deben reutilizar T16 y siguientes.
+
+**Notas:** ESLint queda en 9.x porque `eslint-plugin-jsx-a11y` aún no admite ESLint 10; jsdom en 29.x porque 30+ exige Node ≥ 24.15. En Windows, Vitest falla con «failed to find the current suite» si la terminal abre la ruta con la unidad en minúscula (`c:\`); ejecutar desde `C:\`.
 
 ### T06 — Preparar backend
 
