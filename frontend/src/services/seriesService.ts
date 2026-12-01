@@ -1,27 +1,51 @@
 import { mockSeriesApi } from './mockSeries';
 
-/** Contratos del backend (PROJECT_SPEC.md §6). Los campos opcionales ausentes no se inventan. */
-export interface Rating {
-  value: number;
-  scale: number;
-}
+export type RecommendationResponseType =
+  'recommendations' | 'clarification' | 'no_results' | 'out_of_scope';
 
 export interface Series {
-  id: number;
+  id: string;
   source: string;
   title: string;
-  originalTitle?: string;
+  originalTitle?: string | null;
   firstAirDate: string;
   genres: string[];
-  synopsis?: string;
-  posterUrl?: string;
-  rating?: Rating;
-  sourceUrl?: string;
+  synopsis?: string | null;
+  posterUrl?: string | null;
+  rating?: number | null;
+  sourceUrl?: string | null;
+}
+
+export interface Preferences {
+  genres: string[];
+  excludedGenres: string[];
+  minYear: number | null;
+  maxYear: number | null;
+  description: string | null;
+}
+
+export interface Message {
+  role: 'user' | 'assistant';
+  content: string;
+  createdAt?: string | null;
 }
 
 export interface Recommendation {
   series: Series;
   reason: string;
+}
+
+export interface RecommendationRequest {
+  message: string;
+  preferences?: Preferences;
+  context?: Message[];
+}
+
+export interface RecommendationResponse {
+  type: RecommendationResponseType;
+  message: string;
+  preferences: Preferences;
+  recommendations: Recommendation[];
 }
 
 export interface Genre {
@@ -31,10 +55,16 @@ export interface Genre {
 
 export interface SeriesRef {
   source: string;
-  id: number;
+  id: string;
 }
 
-/** Error con un mensaje apto para mostrarse al usuario. */
+interface ApiErrorBody {
+  error?: {
+    code?: string;
+    message?: string;
+  };
+}
+
 export class ApiError extends Error {
   code: string;
 
@@ -48,86 +78,136 @@ export class ApiError extends Error {
 export const IS_MOCK_API = import.meta.env.VITE_USE_MOCK_API !== 'false';
 const API_BASE_URL: string =
   import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000';
+const UNAPPROVED_ENDPOINTS_ENABLED =
+  import.meta.env.VITE_ENABLE_UNAPPROVED_ENDPOINTS === 'true';
 
-const SEARCH_LIMIT = 8;
-const ROW_LIMIT = 20;
-
-async function request<T>(path: string, signal?: AbortSignal): Promise<T> {
+async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   let response: Response;
   try {
     response = await fetch(`${API_BASE_URL}${path}`, {
-      signal,
-      headers: { Accept: 'application/json' },
+      ...init,
+      headers: {
+        Accept: 'application/json',
+        ...init.headers,
+      },
     });
   } catch (error) {
-    if (signal?.aborted) throw error;
+    if (init.signal?.aborted) throw error;
     throw new ApiError(
       'No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.',
-      'network',
+      'NETWORK_ERROR',
     );
   }
+
   if (!response.ok) {
-    const body = (await response.json().catch(() => null)) as {
-      error?: { code?: string; message?: string };
-    } | null;
+    const body = (await response
+      .json()
+      .catch(() => null)) as ApiErrorBody | null;
     throw new ApiError(
       body?.error?.message ?? 'El servidor no pudo completar la solicitud.',
-      body?.error?.code ?? `http_${response.status}`,
+      body?.error?.code ?? `HTTP_${response.status}`,
     );
   }
+
   return (await response.json()) as T;
 }
 
-function toQuery(params: Record<string, string | number | undefined>): string {
-  const search = new URLSearchParams();
-  for (const [key, value] of Object.entries(params)) {
-    if (value !== undefined) search.set(key, String(value));
-  }
-  return search.toString();
+function ensureApprovedEndpointFeature() {
+  if (UNAPPROVED_ENDPOINTS_ENABLED) return;
+  throw new ApiError(
+    'Esta función todavía no está disponible en el backend.',
+    'ENDPOINT_PENDING_APPROVAL',
+  );
 }
 
-export function searchSeries(text: string, signal?: AbortSignal) {
-  if (IS_MOCK_API) return mockSeriesApi.searchSeries(text, signal);
-  return request<{ results: Series[] }>(
-    `/api/series/search?${toQuery({ q: text, limit: SEARCH_LIMIT })}`,
-    signal,
-  ).then((body) => body.results);
+function parseRecommendationResponse(
+  response: RecommendationResponse,
+): RecommendationResponse {
+  const supportedTypes: RecommendationResponseType[] = [
+    'recommendations',
+    'clarification',
+    'no_results',
+    'out_of_scope',
+  ];
+  if (!supportedTypes.includes(response.type)) {
+    throw new ApiError(
+      'El servidor devolvió una respuesta no válida.',
+      'INVALID_PROVIDER_RESPONSE',
+    );
+  }
+  return response;
+}
+
+export async function requestRecommendations(
+  payload: RecommendationRequest,
+  signal?: AbortSignal,
+): Promise<RecommendationResponse> {
+  if (IS_MOCK_API) {
+    return mockSeriesApi.requestRecommendations(payload, signal);
+  }
+  const response = await request<RecommendationResponse>(
+    '/api/recommendations',
+    {
+      method: 'POST',
+      signal,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    },
+  );
+  return parseRecommendationResponse(response);
 }
 
 export function getSeries(ref: SeriesRef, signal?: AbortSignal) {
   if (IS_MOCK_API) return mockSeriesApi.getSeries(ref, signal);
   return request<Series>(
-    `/api/series/${encodeURIComponent(ref.source)}/${ref.id}`,
-    signal,
+    `/api/series/${encodeURIComponent(ref.source)}/${encodeURIComponent(ref.id)}`,
+    { signal },
   );
 }
 
-/** Con `seed` devuelve series parecidas; sin él, recomendaciones generales («Para ti»). */
+export function getGenres(signal?: AbortSignal) {
+  if (IS_MOCK_API) return mockSeriesApi.getGenres(signal);
+  return request<{ genres: Genre[] }>('/api/genres', { signal }).then(
+    (body) => body.genres,
+  );
+}
+
+/** Conserva los datos de demostración; el uso real depende de UI conversacional. */
 export function getRecommendations(
   seed: SeriesRef | null,
   signal?: AbortSignal,
 ) {
   if (IS_MOCK_API) return mockSeriesApi.getRecommendations(seed, signal);
-  const params = { source: seed?.source, seriesId: seed?.id, limit: ROW_LIMIT };
-  return request<{ results: Recommendation[] }>(
-    `/api/recommendations?${toQuery(params)}`,
-    signal,
-  ).then((body) => body.results);
-}
-
-/** Populares en general o, con `genreId`, las populares de ese género. */
-export function getPopularSeries(genreId: number | null, signal?: AbortSignal) {
-  if (IS_MOCK_API) return mockSeriesApi.getPopularSeries(genreId, signal);
-  const params = { genreId: genreId ?? undefined, limit: ROW_LIMIT };
-  return request<{ results: Series[] }>(
-    `/api/series/popular?${toQuery(params)}`,
-    signal,
-  ).then((body) => body.results);
-}
-
-export function getGenres(signal?: AbortSignal) {
-  if (IS_MOCK_API) return mockSeriesApi.getGenres(signal);
-  return request<{ genres: Genre[] }>('/api/genres', signal).then(
-    (body) => body.genres,
+  return Promise.reject(
+    new ApiError(
+      'La pantalla conversacional todavía no está disponible.',
+      'RECOMMENDATION_UI_PENDING',
+    ),
   );
+}
+
+/** Endpoint pendiente de decisión: no se llama en modo real por defecto. */
+export async function searchSeries(text: string, signal?: AbortSignal) {
+  if (IS_MOCK_API) return mockSeriesApi.searchSeries(text, signal);
+  ensureApprovedEndpointFeature();
+  const params = new URLSearchParams({ q: text, limit: '8' });
+  return request<{ results: Series[] }>(
+    `/api/series/search?${params.toString()}`,
+    { signal },
+  ).then((body) => body.results);
+}
+
+/** Endpoint pendiente de decisión: no se llama en modo real por defecto. */
+export async function getPopularSeries(
+  genreId: number | null,
+  signal?: AbortSignal,
+) {
+  if (IS_MOCK_API) return mockSeriesApi.getPopularSeries(genreId, signal);
+  ensureApprovedEndpointFeature();
+  const params = new URLSearchParams({ limit: '20' });
+  if (genreId !== null) params.set('genreId', String(genreId));
+  return request<{ results: Series[] }>(
+    `/api/series/popular?${params.toString()}`,
+    { signal },
+  ).then((body) => body.results);
 }
