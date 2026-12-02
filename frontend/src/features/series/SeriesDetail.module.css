@@ -2,6 +2,8 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-lg);
+  max-width: 1040px;
+  margin-inline: auto;
   animation: reveal 400ms ease both;
 }
 
@@ -15,6 +17,8 @@
     radial-gradient(circle at 0% 0%, rgb(118 84 238 / 0.22), transparent 55%),
     rgb(24 16 62 / 0.7);
   box-shadow: 0 4px 8px rgb(118 84 238 / 0.35);
+  max-width: 900px;
+  margin-inline: auto;
 }
 
 .card::before {
@@ -49,9 +53,11 @@
 
 .layout {
   display: grid;
-  grid-template-columns: minmax(110px, 200px) 1fr;
+  grid-template-columns: minmax(150px, 210px) minmax(0, 1fr);
   gap: clamp(var(--space-md), 3vw, var(--space-lg));
-  align-items: start;
+  align-items: center;
+  width: min(100%, 760px);
+  margin-inline: auto;
 }
 
 .poster,
@@ -65,7 +71,7 @@
   flex-direction: column;
   gap: var(--space-sm);
   min-width: 0;
-  padding-right: var(--space-lg);
+  max-width: 58ch;
 }
 
 .title {
@@ -73,6 +79,7 @@
   font-size: clamp(1.4rem, 4vw, 2.2rem);
   font-weight: 700;
   line-height: 1.15;
+  text-wrap: balance;
 }
 
 .meta {
@@ -117,6 +124,83 @@
   color: var(--color-text-muted);
 }
 
+.availability {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  margin-top: var(--space-xs);
+}
+
+.availabilityTitle {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.availabilityMessage {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+.regionSelector {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+.regionSelector select {
+  min-height: 2.5rem;
+  padding: 0.45rem 2rem 0.45rem 0.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-night-900);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.regionSelector select:focus-visible {
+  outline: 2px solid var(--color-lavender);
+  outline-offset: 3px;
+}
+
+.providers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.provider {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.8rem;
+  border: 1px solid rgb(255 215 106 / 0.45);
+  border-radius: var(--radius-pill);
+  color: var(--color-star);
+  font-size: 0.85rem;
+}
+
+.providerLogo {
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 4px;
+  background: white;
+  object-fit: contain;
+}
+
+.providerLink {
+  color: var(--color-lavender);
+  font-size: 0.9rem;
+}
+
 .lineLarge {
   width: 70%;
   height: 2rem;
@@ -133,9 +217,10 @@
 }
 
 /* En móvil el póster se pone encima del texto. */
-@media (max-width: 520px) {
+@media (max-width: 600px) {
   .layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
   }
 
   .poster,
@@ -144,7 +229,28 @@
   }
 
   .info {
-    padding-right: 0;
+    align-items: center;
+    width: 100%;
+    text-align: center;
+  }
+
+  .meta,
+  .genres,
+  .providers {
+    justify-content: center;
+  }
+
+  .availability {
+    align-items: center;
+    width: 100%;
+  }
+
+  .regionSelector {
+    justify-content: center;
+  }
+
+  .synopsis {
+    text-align: center;
   }
 }
 

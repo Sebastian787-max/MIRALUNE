@@ -16,6 +16,22 @@ export interface Series {
   sourceUrl?: string | null;
 }
 
+export interface WatchProviders {
+  region: string;
+  providers: WatchProvider[];
+  link: string | null;
+}
+
+export interface WatchProvider {
+  name: string;
+  logoUrl: string | null;
+}
+
+export interface WatchRegion {
+  code: string;
+  name: string;
+}
+
 export interface Preferences {
   genres: string[];
   excludedGenres: string[];
@@ -167,6 +183,25 @@ export function getSeries(ref: SeriesRef, signal?: AbortSignal) {
   );
 }
 
+export function getWatchProviders(
+  ref: SeriesRef,
+  region: string,
+  signal?: AbortSignal,
+): Promise<WatchProviders | null> {
+  if (IS_MOCK_API || ref.source === 'demo') return Promise.resolve(null);
+  return request<WatchProviders>(
+    `/api/series/${encodeURIComponent(ref.source)}/${encodeURIComponent(ref.id)}/watch-providers?region=${encodeURIComponent(region)}`,
+    { signal },
+  );
+}
+
+export function getWatchRegions(signal?: AbortSignal): Promise<WatchRegion[]> {
+  if (IS_MOCK_API) return mockSeriesApi.getWatchRegions(signal);
+  return request<{ regions: WatchRegion[] }>('/api/watch-regions', {
+    signal,
+  }).then((body) => body.regions);
+}
+
 export function getGenres(signal?: AbortSignal) {
   if (IS_MOCK_API) return mockSeriesApi.getGenres(signal);
   return request<{ genres: Genre[] }>('/api/genres', { signal }).then(
@@ -214,7 +249,10 @@ export async function getRecommendations(
 }
 
 /** Busca series verificadas cuando el modo API está habilitado. */
-export async function searchSeries(text: string, signal?: AbortSignal) {
+export async function searchSeries(
+  text: string,
+  signal?: AbortSignal,
+) {
   if (IS_MOCK_API) return mockSeriesApi.searchSeries(text, signal);
   ensureApprovedEndpointFeature();
   const params = new URLSearchParams({ q: text, limit: '8' });

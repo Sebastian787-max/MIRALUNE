@@ -1,4 +1,8 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import {
+  diversifyByGenre,
+  INITIAL_RECOMMENDATION_LIMIT,
+} from '../services/recommendationUtils';
 
 const defaultPreferences = {
   genres: [],
@@ -8,10 +12,10 @@ const defaultPreferences = {
   description: null,
 };
 
-async function loadRealServices() {
+async function loadRealServices(allowCatalogEndpoints = false) {
   vi.stubEnv('VITE_USE_MOCK_API', 'false');
   vi.stubEnv('VITE_API_BASE_URL', 'http://localhost:8000');
-  vi.stubEnv('VITE_ENABLE_UNAPPROVED_ENDPOINTS', 'false');
+  vi.stubEnv('VITE_ENABLE_UNAPPROVED_ENDPOINTS', String(allowCatalogEndpoints));
   vi.resetModules();
   return import('../services/seriesService');
 }
@@ -207,6 +211,26 @@ describe('getRecommendations', () => {
   });
 });
 
+test('prepara doce recomendaciones y prioriza géneros distintos', () => {
+  const candidates = Array.from({ length: 20 }, (_, index) => ({
+    id: String(index),
+    source: 'tmdb',
+    title: `Serie ${index}`,
+    firstAirDate: '2024-01-01',
+    genres: index < 8 ? ['Drama'] : [`Género ${index - 8}`],
+  }));
+
+  const recommendations = diversifyByGenre(
+    candidates,
+    INITIAL_RECOMMENDATION_LIMIT,
+  );
+
+  expect(recommendations).toHaveLength(12);
+  expect(
+    new Set(recommendations.slice(0, 4).flatMap(({ genres }) => genres)).size,
+  ).toBe(4);
+});
+
 test('usa id string en la ruta codificada de detalle', async () => {
   const fetchMock = vi.fn().mockResolvedValue(
     new Response(
@@ -248,4 +272,58 @@ test('no llama endpoints no aprobados en modo real', async () => {
     code: 'ENDPOINT_PENDING_APPROVAL',
   });
   expect(fetchMock).not.toHaveBeenCalled();
+});
+
+test('busca series y consulta apps para el país seleccionado', async () => {
+  const fetchMock = vi
+    .fn()
+    .mockResolvedValueOnce(
+      new Response(JSON.stringify({ results: [] }), { status: 200 }),
+    )
+    .mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          regions: [
+            { code: 'CO', name: 'Colombia' },
+            { code: 'MX', name: 'México' },
+          ],
+        }),
+        { status: 200 },
+      ),
+    )
+    .mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          region: 'MX',
+          providers: ['Max'],
+          link: 'https://www.themoviedb.org/tv/123/watch',
+        }),
+        { status: 200 },
+      ),
+    );
+  vi.stubGlobal('fetch', fetchMock);
+  const { searchSeries, getWatchProviders, getWatchRegions } =
+    await loadRealServices(true);
+
+  await searchSeries('drama');
+  const regions = await getWatchRegions();
+  const providers = await getWatchProviders(
+    { source: 'tmdb', id: '123' },
+    'MX',
+  );
+
+  expect(String(fetchMock.mock.calls[0]?.[0])).toBe(
+    'http://localhost:8000/api/series/search?q=drama&limit=8',
+  );
+  expect(String(fetchMock.mock.calls[1]?.[0])).toBe(
+    'http://localhost:8000/api/watch-regions',
+  );
+  expect(String(fetchMock.mock.calls[2]?.[0])).toBe(
+    'http://localhost:8000/api/series/tmdb/123/watch-providers?region=MX',
+  );
+  expect(regions.map(({ code }) => code)).toEqual(['CO', 'MX']);
+  expect(providers).toMatchObject({
+    region: 'MX',
+    providers: ['Max'],
+  });
 });

@@ -44,9 +44,12 @@ export function SeriesRow({
     content = (
       <Carousel label={title}>
         {state.data.map(toItem).map(({ series, reason }) => (
-          <li key={`${series.source}-${series.id}`}>
-            <SeriesCard series={series} reason={reason} onSelect={onSelect} />
-          </li>
+          <SeriesCard
+            key={`${series.source}-${series.id}`}
+            series={series}
+            reason={reason}
+            onSelect={onSelect}
+          />
         ))}
       </Carousel>
     );

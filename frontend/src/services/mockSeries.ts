@@ -11,7 +11,12 @@ import {
   type RecommendationResponse,
   type Series,
   type SeriesRef,
+  type WatchRegion,
 } from './seriesService';
+import {
+  diversifyByGenre,
+  INITIAL_RECOMMENDATION_LIMIT,
+} from './recommendationUtils';
 
 const MOCK_LATENCY_MS = 250;
 const SOURCE = 'demo';
@@ -26,6 +31,16 @@ const GENRES: Genre[] = [
   { id: 6, name: 'Crimen' },
   { id: 7, name: 'Animación' },
   { id: 8, name: 'Documental' },
+];
+
+const WATCH_REGIONS: WatchRegion[] = [
+  { code: 'AR', name: 'Argentina' },
+  { code: 'CL', name: 'Chile' },
+  { code: 'CO', name: 'Colombia' },
+  { code: 'ES', name: 'España' },
+  { code: 'MX', name: 'México' },
+  { code: 'PE', name: 'Perú' },
+  { code: 'US', name: 'Estados Unidos' },
 ];
 
 type MockSeries = Series & { popularity: number };
@@ -231,9 +246,10 @@ export const mockSeriesApi = {
     signal?: AbortSignal,
   ): Promise<RecommendationResponse> {
     await delay(signal);
-    const recommendations = [...SERIES]
-      .sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0))
-      .slice(0, 8)
+    const recommendations = diversifyByGenre(
+      [...SERIES].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0)),
+      INITIAL_RECOMMENDATION_LIMIT,
+    )
       .map((series) => ({
         series,
         reason: 'Valoración alta en el catálogo de demostración',
@@ -252,7 +268,10 @@ export const mockSeriesApi = {
     };
   },
 
-  async searchSeries(text: string, signal?: AbortSignal): Promise<Series[]> {
+  async searchSeries(
+    text: string,
+    signal?: AbortSignal,
+  ): Promise<Series[]> {
     await delay(signal);
     const needle = normalize(text.trim());
     return SERIES.filter((series) => normalize(series.title).includes(needle))
@@ -271,9 +290,10 @@ export const mockSeriesApi = {
   ): Promise<Recommendation[]> {
     await delay(signal);
     if (!seed) {
-      return [...SERIES]
-        .sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0))
-        .slice(0, 10)
+      return diversifyByGenre(
+        [...SERIES].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0)),
+        INITIAL_RECOMMENDATION_LIMIT,
+      )
         .map((series) => ({
           series,
           reason: 'Valoración alta en el catálogo de demostración',
@@ -293,7 +313,8 @@ export const mockSeriesApi = {
       .map(({ series, shared }) => ({
         series,
         reason: `Comparte ${shared.join(' y ').toLowerCase()}`,
-      }));
+      }))
+      .slice(0, INITIAL_RECOMMENDATION_LIMIT);
   },
 
   async getPopularSeries(
@@ -310,5 +331,10 @@ export const mockSeriesApi = {
   async getGenres(signal?: AbortSignal): Promise<Genre[]> {
     await delay(signal);
     return GENRES;
+  },
+
+  async getWatchRegions(signal?: AbortSignal): Promise<WatchRegion[]> {
+    await delay(signal);
+    return WATCH_REGIONS;
   },
 };
