@@ -89,7 +89,7 @@ export function SeriesSearch({ onSelect, onSearchSelect }: SeriesSearchProps) {
         value={query}
         maxLength={100}
         aria-autocomplete="list"
-        aria-expanded={isPanelVisible && results.length > 0}
+        aria-expanded={isPanelVisible}
         aria-controls={listboxId}
         aria-activedescendant={
           activeIndex >= 0 ? optionId(activeIndex) : undefined
