@@ -1,6 +1,6 @@
 # TASKS.md — Miralune
 
-> **Etapa SDD:** planificación de tareas e implementación  
+> **Etapa SDD:** 5. Tareas e implementación  
 > **Propósito:** dividir el plan en tareas pequeñas, ordenadas y verificables.
 
 | Campo | Valor |
@@ -8,12 +8,12 @@
 | Proyecto | Miralune |
 | Versión | 1.0.0 |
 | Responsables | Luz Karime - Sebastian Morelo |
-| Fecha | 2026-11-25 |
+| Fecha | 2026-11-25 (actualizado 2026-12-02) |
 | Estado | Borrador |
 
 ## 1. Objetivo
 
-Organizar la construcción de Miralune conforme a PLAN.md y PROJECT_SPEC.md, ambos versión 1.0.0 y en borrador. Las cinco fases de este listado separan la validación y entrega que el plan agrupa en su cuarta fase. Las rutas son previstas, no archivos ya creados. No se autoriza implementación hasta aprobar las decisiones pendientes. La asignación individual se acordará entre ambos integrantes.
+Organizar la construcción de Miralune conforme a PLAN.md y PROJECT_SPEC.md, PLAN.md 1.1.0 y PROJECT_SPEC.md 1.1.0, ambos en borrador. Las cinco fases de este listado separan la validación y entrega que el plan agrupa en su cuarta fase. Los estados se actualizaron el 2026-12-02 con el código real de ambos repositorios (MIRALUNE y Bakcend-Miralune). La implementación avanzó antes de aprobar T01 a T03; esas aprobaciones siguen pendientes. Asignación: Luz Karime (frontend) y Sebastian Morelo (backend); las tareas de preparación inicial, integración, pruebas y entrega son del equipo.
 
 ## 2. Reglas de ejecución
 
@@ -42,12 +42,12 @@ Organizar la construcción de Miralune conforme a PLAN.md y PROJECT_SPEC.md, amb
 - **Requisitos relacionados:** RNF-05, RNF-12.
 - **Archivos afectados:** `CONSTITUTION.md`, `PROJECT_SPEC.md`, `PLAN.md`, `TASKS.md`.
 - **Dependencias:** Ninguna.
-- **Responsable:** Por asignar (equipo).
+- **Responsable:** Equipo (Luz Karime y Sebastian Morelo).
 - **Estado:** Pendiente.
 
 **Actividades:**
 
-- [ ] Confirmar alcance móvil, ausencia de cuentas y base de datos propia; ajustar la constitución.
+- [ ] Confirmar alcance móvil, ausencia de cuentas y ausencia de base de datos propia; verificar que la constitución lo refleje.
 - [ ] Acordar RN-05, límites de contexto, rendimiento y criterios de prueba.
 - [ ] Registrar aprobación de ambos responsables.
 
@@ -61,8 +61,8 @@ Organizar la construcción de Miralune conforme a PLAN.md y PROJECT_SPEC.md, amb
 - **Requisitos relacionados:** RF-05, RF-03, RNF-09.
 - **Archivos afectados:** `docs/`.
 - **Dependencias:** T01.
-- **Responsable:** Por asignar (equipo).
-- **Estado:** Pendiente.
+- **Responsable:** Equipo (Luz Karime y Sebastian Morelo).
+- **Estado:** Pendiente. Los adaptadores de TMDB y Claude ya existen; la verificación de licencias, atribuciones, cuotas, costos y retención sigue sin registrarse.
 
 **Actividades:**
 
@@ -79,12 +79,12 @@ Organizar la construcción de Miralune conforme a PLAN.md y PROJECT_SPEC.md, amb
 - **Requisitos relacionados:** RNF-05, RNF-12.
 - **Archivos afectados:** `PLAN.md`, `PROJECT_SPEC.md`, `TASKS.md`.
 - **Dependencias:** T02.
-- **Responsable:** Por asignar (equipo).
-- **Estado:** Pendiente.
+- **Responsable:** Equipo (Luz Karime y Sebastian Morelo).
+- **Estado:** Pendiente. Las versiones se fijaron en `package-lock.json` y `requirements.txt` (2026-12-02), pero la matriz no está aprobada.
 
 **Actividades:**
 
-- [ ] Confirmar TypeScript, FastAPI, REST, localStorage y herramientas de pruebas.
+- [ ] Aprobar la matriz de tecnologías de PLAN.md §3 (TypeScript, FastAPI, REST, localStorage, TMDB, API de Claude, herramientas de pruebas) y fijar versiones exactas con lockfiles.
 - [ ] Acordar versiones, estrategia de recomendación y control de versiones.
 - [ ] Aprobar plan y tareas antes de iniciar código.
 
@@ -98,8 +98,8 @@ Organizar la construcción de Miralune conforme a PLAN.md y PROJECT_SPEC.md, amb
 - **Requisitos relacionados:** RNF-05.
 - **Archivos afectados:** `README.md`, `.gitignore`.
 - **Dependencias:** T03.
-- **Responsable:** Por asignar (equipo).
-- **Estado:** Pendiente.
+- **Responsable:** Equipo (Luz Karime y Sebastian Morelo).
+- **Estado:** En revisión (2026-12-02). Pendiente: confirmar la revisión cruzada y la aprobación de T03.
 
 **Actividades:**
 
@@ -108,7 +108,7 @@ Organizar la construcción de Miralune conforme a PLAN.md y PROJECT_SPEC.md, amb
 
 **Resultado esperado y criterio de finalización:** Repositorio accesible a ambos integrantes y sin secretos.
 
-**Evidencia prevista:** URL y commit inicial. Pendiente de obtención.
+**Evidencia obtenida (2026-12-02):** repositorios https://github.com/Sebastian787-max/MIRALUNE y https://github.com/Sebastian787-max/Bakcend-Miralune, con `.gitignore` que excluye `.env` y `.venv` en el backend y Pull Requests en uso en ambos. Nota: el historial del repositorio del frontend conserva archivos `__pycache__` del backend que se subieron antes de separarlos; ya no están en el árbol actual.
 
 ### T05 — Preparar frontend
 
@@ -116,26 +116,30 @@ Organizar la construcción de Miralune conforme a PLAN.md y PROJECT_SPEC.md, amb
 - **Requisitos relacionados:** RF-01, RNF-05.
 - **Archivos afectados:** `frontend/package.json`, `frontend/src/`.
 - **Dependencias:** T04.
-- **Responsable:** Por asignar (equipo).
-- **Estado:** Pendiente.
+- **Responsable:** Luz Karime.
+- **Estado:** En revisión (2026-11-30; reverificada el 2026-12-02). Pendiente: revisión del otro integrante y aprobación de T03 para las versiones fijadas.
 
 **Actividades:**
 
-- [ ] Inicializar proyecto con lenguaje aprobado.
-- [ ] Configurar herramientas de formato y pruebas.
+- [x] Inicializar proyecto con lenguaje aprobado (React 19.3.1, TypeScript 6.0.3, Vite 8.1.7; versiones exactas en `package.json` y `package-lock.json`).
+- [x] Configurar herramientas de formato y pruebas (Prettier 3.10, ESLint 9.39 con typescript-eslint, react-hooks y jsx-a11y; Vitest 4.1 + Testing Library + jsdom 29).
 
 **Resultado esperado y criterio de finalización:** Frontend inicial ejecutable y compilable.
 
-**Evidencia prevista:** Registro de ejecución y compilación. Pendiente de obtención.
+**Evidencia obtenida (2026-11-30, Node 24.14):** `npm run lint` sin errores; `npm run format:check` correcto; `npm test` 1/1 prueba superada (`src/tests/App.test.tsx`); `npm run build` compilado sin errores; `npm run dev` responde HTTP 200 con la vista inicial. Se incluye la base visual espacial/nocturna (variables CSS en `src/index.css`) que deben reutilizar T16 y siguientes.
+
+**Reverificación (2026-12-02, Node 22.23):** `npm ci`, `npm run lint`, `npm run format:check` y `npm run build` sin errores; `npm test` 34/34 en 7 archivos de prueba, ya con los cambios del Pull Request #13.
+
+**Notas:** ESLint queda en 9.x porque `eslint-plugin-jsx-a11y` aún no admite ESLint 10; jsdom en 29.x porque 30+ exige Node ≥ 24.15. En Windows, Vitest falla con «failed to find the current suite» si la terminal abre la ruta con la unidad en minúscula (`c:\`); ejecutar desde `C:\`.
 
 ### T06 — Preparar backend
 
 - **Objetivo:** Configurar Python y servidor aprobado.
 - **Requisitos relacionados:** RF-04, RNF-03, RNF-05.
-- **Archivos afectados:** `backend/app/main.py`, `backend/requirements.txt`, `backend/.env.example`.
+- **Archivos afectados:** `../Bakcend-Miralune/app/main.py`, `../Bakcend-Miralune/requirements.txt`, `../Bakcend-Miralune/.env.example`.
 - **Dependencias:** T04.
-- **Responsable:** Por asignar (equipo).
-- **Estado:** Pendiente.
+- **Responsable:** Sebastian Morelo.
+- **Estado:** En revisión (2026-12-02). Pendiente: revisión de Luz Karime.
 
 **Actividades:**
 
@@ -144,7 +148,7 @@ Organizar la construcción de Miralune conforme a PLAN.md y PROJECT_SPEC.md, amb
 
 **Resultado esperado y criterio de finalización:** Backend inicial ejecutable; configuración reproducible.
 
-**Evidencia prevista:** Registro de arranque y revisión de exclusiones. Pendiente de obtención.
+**Evidencia obtenida (2026-12-02):** `requirements.txt` con versiones exactas, `.env.example` sin secretos, `.env` y `.venv` ignorados, Ruff sin errores y OpenAPI generado (`tests/test_app.py`).
 
 ## 5. Fase 2 — Desarrollo del núcleo
 
@@ -152,10 +156,10 @@ Organizar la construcción de Miralune conforme a PLAN.md y PROJECT_SPEC.md, amb
 
 - **Objetivo:** Definir entradas y salidas REST/JSON.
 - **Requisitos relacionados:** RF-02, RF-03, RF-04, RF-08.
-- **Archivos afectados:** `backend/app/schemas/`, `docs/`.
+- **Archivos afectados:** `../Bakcend-Miralune/app/schemas/`, `docs/`.
 - **Dependencias:** T06.
-- **Responsable:** Por asignar (equipo).
-- **Estado:** Pendiente.
+- **Responsable:** Sebastian Morelo.
+- **Estado:** En revisión (2026-12-02). Pendiente: revisión cruzada y aprobación de los límites de `schemas/limits.py`.
 
 **Actividades:**
 
@@ -164,16 +168,16 @@ Organizar la construcción de Miralune conforme a PLAN.md y PROJECT_SPEC.md, amb
 
 **Resultado esperado y criterio de finalización:** Contratos documentados y consistentes entre cliente y servidor.
 
-**Evidencia prevista:** Contratos revisados. Pendiente de obtención.
+**Evidencia obtenida (2026-12-02):** esquemas en `app/schemas/`, contrato en `docs/api-contract.md` y `tests/test_schemas.py`. Límites vigentes: mensaje de 500 caracteres, contexto de 10 mensajes, descripción de 300, 10 géneros y 8 recomendaciones por respuesta.
 
 ### T08 — Validar solicitudes
 
 - **Objetivo:** Rechazar entradas inválidas.
 - **Requisitos relacionados:** RF-04, RNF-03.
-- **Archivos afectados:** `backend/app/schemas/`, `backend/app/api/`, `backend/tests/`.
+- **Archivos afectados:** `../Bakcend-Miralune/app/schemas/`, `../Bakcend-Miralune/app/api/`, `../Bakcend-Miralune/tests/`.
 - **Dependencias:** T07.
-- **Responsable:** Por asignar (equipo).
-- **Estado:** Pendiente.
+- **Responsable:** Sebastian Morelo.
+- **Estado:** En progreso (2026-12-02). Defecto abierto E-01: sin `ANTHROPIC_API_KEY` la validación responde 503 en lugar de 422.
 
 **Actividades:**
 
@@ -182,16 +186,16 @@ Organizar la construcción de Miralune conforme a PLAN.md y PROJECT_SPEC.md, amb
 
 **Resultado esperado y criterio de finalización:** CP-04 superado; errores comprensibles.
 
-**Evidencia prevista:** Informe CP-04. Pendiente de obtención.
+**Evidencia parcial (2026-12-02):** `tests/test_request_validation.py` cubre mensaje vacío, tipo inválido, longitud, rol inválido, contexto excedido y años fuera de rango. En un entorno sin `ANTHROPIC_API_KEY` 6 de esas pruebas fallan (E-01); con claves de relleno pasan.
 
 ### T09 — Integrar proveedor de series
 
 - **Objetivo:** Consultar metadatos reales.
 - **Requisitos relacionados:** RF-05, RNF-11.
-- **Archivos afectados:** `backend/app/integrations/`, `backend/tests/`.
+- **Archivos afectados:** `../Bakcend-Miralune/app/integrations/`, `../Bakcend-Miralune/tests/`.
 - **Dependencias:** T08.
-- **Responsable:** Por asignar (equipo).
-- **Estado:** Pendiente.
+- **Responsable:** Sebastian Morelo.
+- **Estado:** En revisión (2026-12-02). Pendiente: revisión cruzada y verificación de términos del proveedor (T02).
 
 **Actividades:**
 
@@ -200,16 +204,16 @@ Organizar la construcción de Miralune conforme a PLAN.md y PROJECT_SPEC.md, amb
 
 **Resultado esperado y criterio de finalización:** CP-05 superado con datos controlados y origen conservado.
 
-**Evidencia prevista:** Informe CP-05 y consulta autorizada. Pendiente de obtención.
+**Evidencia obtenida (2026-12-02):** `app/integrations/tmdb_client.py` y `tests/test_tmdb_client.py` (respuestas simuladas con respx: normalización, fechas inválidas descartadas, errores y tiempos de espera mapeados), una prueba real marcada `integration` y `scripts/smoke_tmdb.py`.
 
 ### T10 — Aplicar filtro temporal
 
 - **Objetivo:** Restringir series al rango permitido.
 - **Requisitos relacionados:** RF-07, RNF-11.
-- **Archivos afectados:** `backend/app/recommendations/`, `backend/tests/`.
+- **Archivos afectados:** `../Bakcend-Miralune/app/recommendations/`, `../Bakcend-Miralune/tests/`.
 - **Dependencias:** T09.
-- **Responsable:** Por asignar (equipo).
-- **Estado:** Pendiente.
+- **Responsable:** Sebastian Morelo.
+- **Estado:** En revisión (2026-12-02). Pendiente: revisión cruzada y decisión sobre RN-05 (hoy activa por defecto con `EXCLUDE_FUTURE_RELEASES=true`).
 
 **Actividades:**
 
@@ -218,16 +222,16 @@ Organizar la construcción de Miralune conforme a PLAN.md y PROJECT_SPEC.md, amb
 
 **Resultado esperado y criterio de finalización:** CP-07 a CP-11 superados; CP-27 según decisión aprobada.
 
-**Evidencia prevista:** Informe de pruebas con reloj controlado. Pendiente de obtención.
+**Evidencia obtenida (2026-12-02):** `tests/test_recommendation_domain.py`: límites del 31/12/2016 y del 01/01/2017, cambio de año con reloj controlado, serie sin fecha verificable y estreno futuro dentro del año actual.
 
 ### T11 — Seleccionar y ordenar recomendaciones
 
 - **Objetivo:** Generar recomendaciones fundamentadas.
 - **Requisitos relacionados:** RF-06, RF-07, RNF-11.
-- **Archivos afectados:** `backend/app/recommendations/`, `backend/tests/`.
+- **Archivos afectados:** `../Bakcend-Miralune/app/recommendations/`, `../Bakcend-Miralune/tests/`.
 - **Dependencias:** T10.
-- **Responsable:** Por asignar (equipo).
-- **Estado:** Pendiente.
+- **Responsable:** Sebastian Morelo.
+- **Estado:** En revisión (2026-12-02). Pendiente: revisión cruzada.
 
 **Actividades:**
 
@@ -236,16 +240,16 @@ Organizar la construcción de Miralune conforme a PLAN.md y PROJECT_SPEC.md, amb
 
 **Resultado esperado y criterio de finalización:** CP-06, CP-14 y CP-31 superados.
 
-**Evidencia prevista:** Informe unitario. Pendiente de obtención.
+**Evidencia obtenida (2026-12-02):** filtro explícito de misterio, duplicados por origen e identificador, géneros excluidos y orden estable en `tests/test_recommendation_domain.py`; descarte de títulos desconocidos en `tests/test_claude_client.py`.
 
 ### T12 — Integrar adaptador conversacional
 
 - **Objetivo:** Interpretar preferencias en lenguaje natural.
 - **Requisitos relacionados:** RF-03, RF-12, RNF-09.
-- **Archivos afectados:** `backend/app/integrations/`, `backend/app/services/`, `backend/tests/`.
+- **Archivos afectados:** `../Bakcend-Miralune/app/integrations/`, `../Bakcend-Miralune/app/services/`, `../Bakcend-Miralune/tests/`.
 - **Dependencias:** T11.
-- **Responsable:** Por asignar (equipo).
-- **Estado:** Pendiente.
+- **Responsable:** Sebastian Morelo.
+- **Estado:** En revisión (2026-12-02). Pendiente: revisión cruzada.
 
 **Actividades:**
 
@@ -254,16 +258,16 @@ Organizar la construcción de Miralune conforme a PLAN.md y PROJECT_SPEC.md, amb
 
 **Resultado esperado y criterio de finalización:** CP-03 y CP-30 superados.
 
-**Evidencia prevista:** Pruebas con proveedor simulado. Pendiente de obtención.
+**Evidencia obtenida (2026-12-02):** `tests/test_claude_client.py` con proveedor simulado: interpretación de lenguaje natural, preferencias contradictorias que conservan la aclaración, contexto limitado y errores del SDK sin texto sensible; prueba real marcada `integration` y `scripts/smoke_claude.py`.
 
 ### T13 — Refinar preferencias
 
 - **Objetivo:** Actualizar criterios con nuevos mensajes.
 - **Requisitos relacionados:** RF-12, RF-02.
-- **Archivos afectados:** `backend/app/services/`, `backend/tests/`.
+- **Archivos afectados:** `../Bakcend-Miralune/app/services/`, `../Bakcend-Miralune/tests/`.
 - **Dependencias:** T12.
-- **Responsable:** Por asignar (equipo).
-- **Estado:** Pendiente.
+- **Responsable:** Sebastian Morelo.
+- **Estado:** En progreso (2026-12-02). El refinamiento usa las preferencias previas; falta una prueba explícita de CP-20.
 
 **Actividades:**
 
@@ -272,16 +276,16 @@ Organizar la construcción de Miralune conforme a PLAN.md y PROJECT_SPEC.md, amb
 
 **Resultado esperado y criterio de finalización:** CP-20 superado.
 
-**Evidencia prevista:** Informe CP-20. Pendiente de obtención.
+**Evidencia parcial (2026-12-02):** `ConversationalProvider.interpret` recibe `previous_preferences` y `tests/test_recommendations_api.py` verifica que se envían. Pendiente: prueba explícita de CP-20.
 
 ### T14 — Exponer operaciones de recomendación y detalle
 
 - **Objetivo:** Conectar contratos y servicios.
 - **Requisitos relacionados:** RF-04, RF-06, RF-09.
-- **Archivos afectados:** `backend/app/api/`, `backend/app/services/`.
+- **Archivos afectados:** `../Bakcend-Miralune/app/api/`, `../Bakcend-Miralune/app/services/`.
 - **Dependencias:** T13.
-- **Responsable:** Por asignar (equipo).
-- **Estado:** Pendiente.
+- **Responsable:** Sebastian Morelo.
+- **Estado:** En revisión (2026-12-02). Pendiente: revisión cruzada; ver desviación D-02.
 
 **Actividades:**
 
@@ -290,16 +294,16 @@ Organizar la construcción de Miralune conforme a PLAN.md y PROJECT_SPEC.md, amb
 
 **Resultado esperado y criterio de finalización:** API devuelve resultados verificables o errores según contrato.
 
-**Evidencia prevista:** Pruebas de integración de API. Pendiente de obtención.
+**Evidencia obtenida (2026-12-02):** `tests/test_recommendations_api.py` (5 pruebas: candidatos verificados, recomendaciones variadas, aclaración, similares excluidas y sin resultados) y `tests/test_catalog_api.py` (11 pruebas: géneros, búsqueda, populares, detalle con 404, plataformas y regiones), con proveedores simulados.
 
 ### T15 — Controlar fallos externos
 
 - **Objetivo:** Gestionar errores y tiempos de espera.
 - **Requisitos relacionados:** RF-13, RNF-02, RNF-10.
-- **Archivos afectados:** `backend/app/core/`, `backend/app/integrations/`, `backend/tests/`.
+- **Archivos afectados:** `../Bakcend-Miralune/app/core/`, `../Bakcend-Miralune/app/integrations/`, `../Bakcend-Miralune/tests/`.
 - **Dependencias:** T14.
-- **Responsable:** Por asignar (equipo).
-- **Estado:** Pendiente.
+- **Responsable:** Sebastian Morelo.
+- **Estado:** En progreso (2026-12-02). Los errores de proveedor se mapean en los adaptadores; falta verificar CP-21 a nivel de endpoint.
 
 **Actividades:**
 
@@ -308,7 +312,7 @@ Organizar la construcción de Miralune conforme a PLAN.md y PROJECT_SPEC.md, amb
 
 **Resultado esperado y criterio de finalización:** CP-21 y CP-22 superados en backend.
 
-**Evidencia prevista:** Informe de fallos simulados. Pendiente de obtención.
+**Evidencia parcial (2026-12-02):** errores comunes en `app/core/errors.py` y pruebas de adaptadores para fallo de proveedor, tiempo de espera y respuesta inválida sin exponer el token. CP-22 se cubre con la prueba de «sin resultados»; falta CP-21 en el endpoint.
 
 ## 6. Fase 3 — Interfaz e integración
 
@@ -318,8 +322,8 @@ Organizar la construcción de Miralune conforme a PLAN.md y PROJECT_SPEC.md, amb
 - **Requisitos relacionados:** RF-01, RNF-04.
 - **Archivos afectados:** `frontend/src/pages/`, `frontend/src/routes/`.
 - **Dependencias:** T05, T07.
-- **Responsable:** Por asignar (equipo).
-- **Estado:** Pendiente.
+- **Responsable:** Luz Karime.
+- **Estado:** En progreso (2026-12-02). Hay vista de inicio, pero no navegación por rutas (D-05).
 
 **Actividades:**
 
@@ -328,7 +332,7 @@ Organizar la construcción de Miralune conforme a PLAN.md y PROJECT_SPEC.md, amb
 
 **Resultado esperado y criterio de finalización:** CP-01 superado.
 
-**Evidencia prevista:** Captura y prueba funcional. Pendiente de obtención.
+**Evidencia parcial (2026-12-02):** `src/pages/HomePage.tsx`, `src/features/intro/` y `src/tests/App.test.tsx`.
 
 ### T17 — Construir filtros de preferencias
 
@@ -336,8 +340,8 @@ Organizar la construcción de Miralune conforme a PLAN.md y PROJECT_SPEC.md, amb
 - **Requisitos relacionados:** RF-02.
 - **Archivos afectados:** `frontend/src/features/recommendations/`.
 - **Dependencias:** T16.
-- **Responsable:** Por asignar (equipo).
-- **Estado:** Pendiente.
+- **Responsable:** Luz Karime.
+- **Estado:** En progreso (2026-12-02). Hay chips de género y cuestionario de gustos; falta verificar filtros por año y texto libre (CP-02).
 
 **Actividades:**
 
@@ -346,7 +350,7 @@ Organizar la construcción de Miralune conforme a PLAN.md y PROJECT_SPEC.md, amb
 
 **Resultado esperado y criterio de finalización:** CP-02 superado.
 
-**Evidencia prevista:** Prueba de controles. Pendiente de obtención.
+**Evidencia parcial (2026-12-02):** `GenreChips.tsx`, `TasteQuestionnaire.tsx`, `tasteProfile.ts` y `tasteProfile.test.ts`.
 
 ### T18 — Construir interfaz del chatbot
 
@@ -354,8 +358,8 @@ Organizar la construcción de Miralune conforme a PLAN.md y PROJECT_SPEC.md, amb
 - **Requisitos relacionados:** RF-03, RF-12.
 - **Archivos afectados:** `frontend/src/features/chat/`, `frontend/src/hooks/`.
 - **Dependencias:** T17.
-- **Responsable:** Por asignar (equipo).
-- **Estado:** Pendiente.
+- **Responsable:** Luz Karime.
+- **Estado:** Pendiente. No existe la interfaz de chat.
 
 **Actividades:**
 
@@ -372,8 +376,8 @@ Organizar la construcción de Miralune conforme a PLAN.md y PROJECT_SPEC.md, amb
 - **Requisitos relacionados:** RF-08.
 - **Archivos afectados:** `frontend/src/features/series/`, `frontend/src/components/`.
 - **Dependencias:** T18.
-- **Responsable:** Por asignar (equipo).
-- **Estado:** Pendiente.
+- **Responsable:** Luz Karime.
+- **Estado:** En progreso (2026-12-02). Tarjetas, carruseles y motivo implementados; falta verificar CP-12 y CP-13 (marcador neutro).
 
 **Actividades:**
 
@@ -382,7 +386,7 @@ Organizar la construcción de Miralune conforme a PLAN.md y PROJECT_SPEC.md, amb
 
 **Resultado esperado y criterio de finalización:** CP-12 y CP-13 superados.
 
-**Evidencia prevista:** Capturas y pruebas. Pendiente de obtención.
+**Evidencia parcial (2026-12-02):** `SeriesCard.tsx`, `SeriesPoster.tsx`, `SeriesRow.tsx`, `Carousel.tsx` y `Carousel.test.tsx`; el motivo se muestra como «Porque elegiste …».
 
 ### T20 — Construir vista de detalle
 
@@ -390,8 +394,8 @@ Organizar la construcción de Miralune conforme a PLAN.md y PROJECT_SPEC.md, amb
 - **Requisitos relacionados:** RF-09.
 - **Archivos afectados:** `frontend/src/pages/`, `frontend/src/features/series/`.
 - **Dependencias:** T19.
-- **Responsable:** Por asignar (equipo).
-- **Estado:** Pendiente.
+- **Responsable:** Luz Karime.
+- **Estado:** En progreso (2026-12-02). Ficha de serie implementada; falta CP-15 porque aún no hay chat al que regresar.
 
 **Actividades:**
 
@@ -400,7 +404,7 @@ Organizar la construcción de Miralune conforme a PLAN.md y PROJECT_SPEC.md, amb
 
 **Resultado esperado y criterio de finalización:** CP-15 superado.
 
-**Evidencia prevista:** Prueba de navegación. Pendiente de obtención.
+**Evidencia parcial (2026-12-02):** `SeriesDetail.tsx` y el caso de `App.test.tsx` que abre la ficha desde la búsqueda y cambia el país.
 
 ### T21 — Guardar y recuperar historial local
 
@@ -408,8 +412,8 @@ Organizar la construcción de Miralune conforme a PLAN.md y PROJECT_SPEC.md, amb
 - **Requisitos relacionados:** RF-10, RNF-09.
 - **Archivos afectados:** `frontend/src/features/chat/`, `frontend/src/utils/`.
 - **Dependencias:** T18.
-- **Responsable:** Por asignar (equipo).
-- **Estado:** Pendiente.
+- **Responsable:** Luz Karime.
+- **Estado:** Pendiente. Solo se guarda el perfil de gustos; no hay historial de conversaciones.
 
 **Actividades:**
 
@@ -426,7 +430,7 @@ Organizar la construcción de Miralune conforme a PLAN.md y PROJECT_SPEC.md, amb
 - **Requisitos relacionados:** RF-11, RNF-09.
 - **Archivos afectados:** `frontend/src/features/chat/`, `frontend/src/hooks/`.
 - **Dependencias:** T21.
-- **Responsable:** Por asignar (equipo).
+- **Responsable:** Luz Karime.
 - **Estado:** Pendiente.
 
 **Actividades:**
@@ -444,8 +448,8 @@ Organizar la construcción de Miralune conforme a PLAN.md y PROJECT_SPEC.md, amb
 - **Requisitos relacionados:** RF-02, RF-03, RF-04, RF-06, RF-08, RF-09, RF-12.
 - **Archivos afectados:** `frontend/src/services/`, `frontend/src/features/`.
 - **Dependencias:** T15, T20, T22.
-- **Responsable:** Por asignar (equipo).
-- **Estado:** Pendiente.
+- **Responsable:** Luz Karime y Sebastian Morelo.
+- **Estado:** En progreso (2026-12-02). El cliente del frontend ya llama a las rutas del backend (con `VITE_USE_MOCK_API=false`); falta verificar el recorrido completo y el flujo de chat y refinamiento.
 
 **Actividades:**
 
@@ -454,7 +458,7 @@ Organizar la construcción de Miralune conforme a PLAN.md y PROJECT_SPEC.md, amb
 
 **Resultado esperado y criterio de finalización:** Consulta, refinamiento y detalle funcionan de extremo a extremo.
 
-**Evidencia prevista:** Registro de integración. Pendiente de obtención.
+**Evidencia parcial (2026-12-02):** `src/services/seriesService.ts` (cliente REST con `AbortController` y errores estructurados), `recommendationService.ts` y `seriesService.test.ts`.
 
 ### T24 — Mostrar estados de carga y errores
 
@@ -462,8 +466,8 @@ Organizar la construcción de Miralune conforme a PLAN.md y PROJECT_SPEC.md, amb
 - **Requisitos relacionados:** RF-13, RNF-02, RNF-10.
 - **Archivos afectados:** `frontend/src/components/`, `frontend/src/features/`.
 - **Dependencias:** T23.
-- **Responsable:** Por asignar (equipo).
-- **Estado:** Pendiente.
+- **Responsable:** Luz Karime.
+- **Estado:** En progreso (2026-12-02). Hay componentes de carga y error y mensajes de red; falta verificar CP-21 y CP-22 en el recorrido completo.
 
 **Actividades:**
 
@@ -472,7 +476,7 @@ Organizar la construcción de Miralune conforme a PLAN.md y PROJECT_SPEC.md, amb
 
 **Resultado esperado y criterio de finalización:** CP-21 y CP-22 superados en recorrido completo.
 
-**Evidencia prevista:** Pruebas de interfaz con fallos simulados. Pendiente de obtención.
+**Evidencia parcial (2026-12-02):** `ErrorMessage.tsx`, `Skeleton.tsx` y el caso de `seriesService.test.ts` que muestra el error estructurado del backend.
 
 ### T25 — Adaptar interfaz y accesibilidad
 
@@ -480,8 +484,8 @@ Organizar la construcción de Miralune conforme a PLAN.md y PROJECT_SPEC.md, amb
 - **Requisitos relacionados:** RNF-04, RNF-06, RNF-07, RNF-08.
 - **Archivos afectados:** `frontend/src/components/`, `frontend/src/pages/`, `frontend/src/features/`.
 - **Dependencias:** T24.
-- **Responsable:** Por asignar (equipo).
-- **Estado:** Pendiente.
+- **Responsable:** Luz Karime.
+- **Estado:** En progreso (2026-12-02). Hay reglas de adaptación y lint de accesibilidad; no hay evidencia de CP-24 ni CP-29.
 
 **Actividades:**
 
@@ -490,7 +494,7 @@ Organizar la construcción de Miralune conforme a PLAN.md y PROJECT_SPEC.md, amb
 
 **Resultado esperado y criterio de finalización:** CP-24 y CP-29 superados en entornos aprobados.
 
-**Evidencia prevista:** Capturas y registro de accesibilidad. Pendiente de obtención.
+**Evidencia parcial (2026-12-02):** reglas `@media` en los CSS y `eslint-plugin-jsx-a11y` activo; sin mediciones a 360, 768 y 1280 px.
 
 ### T26 — Presentar privacidad y atribuciones
 
@@ -498,8 +502,8 @@ Organizar la construcción de Miralune conforme a PLAN.md y PROJECT_SPEC.md, amb
 - **Requisitos relacionados:** RNF-09, RF-08.
 - **Archivos afectados:** `frontend/src/pages/`, `docs/`.
 - **Dependencias:** T02, T25.
-- **Responsable:** Por asignar (equipo).
-- **Estado:** Pendiente.
+- **Responsable:** Luz Karime.
+- **Estado:** Pendiente. No existe la vista de privacidad y atribuciones.
 
 **Actividades:**
 
@@ -516,10 +520,10 @@ Organizar la construcción de Miralune conforme a PLAN.md y PROJECT_SPEC.md, amb
 
 - **Objetivo:** Comprobar protección de datos y credenciales.
 - **Requisitos relacionados:** RNF-03, RNF-09.
-- **Archivos afectados:** `backend/app/core/`, `frontend/`, `backend/tests/`.
+- **Archivos afectados:** `../Bakcend-Miralune/app/core/`, `frontend/`, `../Bakcend-Miralune/tests/`.
 - **Dependencias:** T26.
-- **Responsable:** Por asignar (equipo).
-- **Estado:** Pendiente.
+- **Responsable:** Luz Karime y Sebastian Morelo.
+- **Estado:** Pendiente. Verificación preliminar: las claves solo se leen en el backend y el frontend solo usa variables `VITE_*` públicas; falta el informe formal (CP-25 y CP-26).
 
 **Actividades:**
 
@@ -534,10 +538,10 @@ Organizar la construcción de Miralune conforme a PLAN.md y PROJECT_SPEC.md, amb
 
 - **Objetivo:** Consolidar pruebas automatizadas.
 - **Requisitos relacionados:** RNF-12, RF-02 a RF-13.
-- **Archivos afectados:** `backend/tests/`, `frontend/src/tests/`, `docs/`.
+- **Archivos afectados:** `../Bakcend-Miralune/tests/`, `frontend/src/tests/`, `docs/`.
 - **Dependencias:** T27.
-- **Responsable:** Por asignar (equipo).
-- **Estado:** Pendiente.
+- **Responsable:** Luz Karime y Sebastian Morelo.
+- **Estado:** En progreso (2026-12-02). Hay pruebas automatizadas en ambos repositorios; falta consolidarlas y registrarlas.
 
 **Actividades:**
 
@@ -546,7 +550,7 @@ Organizar la construcción de Miralune conforme a PLAN.md y PROJECT_SPEC.md, amb
 
 **Resultado esperado y criterio de finalización:** Casos unitarios e integración aplicables registrados.
 
-**Evidencia prevista:** Informes de ejecución. Pendiente de obtención.
+**Evidencia parcial (2026-12-02):** backend: 107 pruebas pasan con claves de relleno (2 de integración real excluidas por defecto; 6 fallan sin `ANTHROPIC_API_KEY`) y Ruff sin errores. Frontend: 34 pruebas Vitest, lint, Prettier y compilación correctos (Node 22.23).
 
 ### T29 — Verificar rendimiento
 
@@ -554,7 +558,7 @@ Organizar la construcción de Miralune conforme a PLAN.md y PROJECT_SPEC.md, amb
 - **Requisitos relacionados:** RNF-01, RNF-02.
 - **Archivos afectados:** `docs/`.
 - **Dependencias:** T28.
-- **Responsable:** Por asignar (equipo).
+- **Responsable:** Luz Karime y Sebastian Morelo.
 - **Estado:** Pendiente.
 
 **Actividades:**
@@ -570,9 +574,9 @@ Organizar la construcción de Miralune conforme a PLAN.md y PROJECT_SPEC.md, amb
 
 - **Objetivo:** Validar la totalidad del alcance.
 - **Requisitos relacionados:** RF-01 a RF-13, RNF-01 a RNF-12.
-- **Archivos afectados:** `docs/`, `backend/tests/`, `frontend/src/tests/`.
+- **Archivos afectados:** `docs/`, `../Bakcend-Miralune/tests/`, `frontend/src/tests/`.
 - **Dependencias:** T29.
-- **Responsable:** Por asignar (equipo).
+- **Responsable:** Luz Karime y Sebastian Morelo.
 - **Estado:** Pendiente.
 
 **Actividades:**
@@ -592,7 +596,7 @@ Organizar la construcción de Miralune conforme a PLAN.md y PROJECT_SPEC.md, amb
 - **Requisitos relacionados:** RNF-05, RNF-12, RNF-09.
 - **Archivos afectados:** `README.md`, `docs/`.
 - **Dependencias:** T30.
-- **Responsable:** Por asignar (equipo).
+- **Responsable:** Luz Karime y Sebastian Morelo.
 - **Estado:** Pendiente.
 
 **Actividades:**
@@ -610,7 +614,7 @@ Organizar la construcción de Miralune conforme a PLAN.md y PROJECT_SPEC.md, amb
 - **Requisitos relacionados:** RF-01 a RF-13, RNF-01 a RNF-12.
 - **Archivos afectados:** `README.md`, `TASKS.md`, `docs/`.
 - **Dependencias:** T31.
-- **Responsable:** Por asignar (equipo).
+- **Responsable:** Luz Karime y Sebastian Morelo.
 - **Estado:** Pendiente.
 
 **Actividades:**
@@ -624,47 +628,49 @@ Organizar la construcción de Miralune conforme a PLAN.md y PROJECT_SPEC.md, amb
 
 ## 9. Registro de errores
 
-No se han ejecutado pruebas ni registrado defectos todavía. Agregar una fila por cada defecto detectado.
+Agregar una fila por cada defecto detectado.
 
 | ID | Error | Tarea relacionada | Estado |
 |---|---|---|---|
+| E-01 | Sin `ANTHROPIC_API_KEY`, un mensaje inválido a `POST /api/recommendations` devuelve 503 en lugar de 422 porque la dependencia del proveedor se resuelve antes de validar; 6 pruebas de `test_request_validation.py` fallan en un entorno limpio | T08 (RF-04, CP-04) | Abierto |
+| E-02 | Series parecidas repetidas en bucle, una sola serie parecida y recomendadas sin anime cuando se elegía anime | T19, T20 (RF-15) | Resuelto el 2026-12-02 (Pull Request #13 en `Develop`; verificado manualmente y con pruebas Vitest) |
 
 ## 10. Resumen de avance
 
 | Tarea | Responsable | Estado | Evidencia |
 |---|---|---|---|
-| T01 — Revisar y aprobar documentos | Por asignar | Pendiente | Pendiente |
-| T02 — Evaluar proveedores externos | Por asignar | Pendiente | Pendiente |
-| T03 — Seleccionar tecnologías y versiones | Por asignar | Pendiente | Pendiente |
-| T04 — Preparar repositorio | Por asignar | Pendiente | Pendiente |
-| T05 — Preparar frontend | Por asignar | Pendiente | Pendiente |
-| T06 — Preparar backend | Por asignar | Pendiente | Pendiente |
-| T07 — Definir contratos de intercambio | Por asignar | Pendiente | Pendiente |
-| T08 — Validar solicitudes | Por asignar | Pendiente | Pendiente |
-| T09 — Integrar proveedor de series | Por asignar | Pendiente | Pendiente |
-| T10 — Aplicar filtro temporal | Por asignar | Pendiente | Pendiente |
-| T11 — Seleccionar y ordenar recomendaciones | Por asignar | Pendiente | Pendiente |
-| T12 — Integrar adaptador conversacional | Por asignar | Pendiente | Pendiente |
-| T13 — Refinar preferencias | Por asignar | Pendiente | Pendiente |
-| T14 — Exponer operaciones de recomendación y detalle | Por asignar | Pendiente | Pendiente |
-| T15 — Controlar fallos externos | Por asignar | Pendiente | Pendiente |
-| T16 — Construir inicio y navegación | Por asignar | Pendiente | Pendiente |
-| T17 — Construir filtros de preferencias | Por asignar | Pendiente | Pendiente |
-| T18 — Construir interfaz del chatbot | Por asignar | Pendiente | Pendiente |
-| T19 — Mostrar tarjetas de series | Por asignar | Pendiente | Pendiente |
-| T20 — Construir vista de detalle | Por asignar | Pendiente | Pendiente |
-| T21 — Guardar y recuperar historial local | Por asignar | Pendiente | Pendiente |
-| T22 — Eliminar historial y contexto | Por asignar | Pendiente | Pendiente |
-| T23 — Integrar frontend y backend | Por asignar | Pendiente | Pendiente |
-| T24 — Mostrar estados de carga y errores | Por asignar | Pendiente | Pendiente |
-| T25 — Adaptar interfaz y accesibilidad | Por asignar | Pendiente | Pendiente |
-| T26 — Presentar privacidad y atribuciones | Por asignar | Pendiente | Pendiente |
-| T27 — Verificar seguridad y privacidad | Por asignar | Pendiente | Pendiente |
-| T28 — Ejecutar pruebas unitarias y de integración | Por asignar | Pendiente | Pendiente |
-| T29 — Verificar rendimiento | Por asignar | Pendiente | Pendiente |
-| T30 — Ejecutar aceptación y regresión | Por asignar | Pendiente | Pendiente |
-| T31 — Completar documentación | Por asignar | Pendiente | Pendiente |
-| T32 — Preparar entrega final | Por asignar | Pendiente | Pendiente |
+| T01 — Revisar y aprobar documentos | Equipo | Pendiente | Pendiente |
+| T02 — Evaluar proveedores externos | Equipo | Pendiente | Pendiente |
+| T03 — Seleccionar tecnologías y versiones | Equipo | Pendiente | Pendiente |
+| T04 — Preparar repositorio | Equipo | En revisión | Obtenida |
+| T05 — Preparar frontend | Luz Karime | En revisión | Obtenida |
+| T06 — Preparar backend | Sebastian Morelo | En revisión | Obtenida |
+| T07 — Definir contratos de intercambio | Sebastian Morelo | En revisión | Obtenida |
+| T08 — Validar solicitudes | Sebastian Morelo | En progreso | Parcial |
+| T09 — Integrar proveedor de series | Sebastian Morelo | En revisión | Obtenida |
+| T10 — Aplicar filtro temporal | Sebastian Morelo | En revisión | Obtenida |
+| T11 — Seleccionar y ordenar recomendaciones | Sebastian Morelo | En revisión | Obtenida |
+| T12 — Integrar adaptador conversacional | Sebastian Morelo | En revisión | Obtenida |
+| T13 — Refinar preferencias | Sebastian Morelo | En progreso | Parcial |
+| T14 — Exponer operaciones de recomendación y detalle | Sebastian Morelo | En revisión | Obtenida |
+| T15 — Controlar fallos externos | Sebastian Morelo | En progreso | Parcial |
+| T16 — Construir inicio y navegación | Luz Karime | En progreso | Parcial |
+| T17 — Construir filtros de preferencias | Luz Karime | En progreso | Parcial |
+| T18 — Construir interfaz del chatbot | Luz Karime | Pendiente | Pendiente |
+| T19 — Mostrar tarjetas de series | Luz Karime | En progreso | Parcial |
+| T20 — Construir vista de detalle | Luz Karime | En progreso | Parcial |
+| T21 — Guardar y recuperar historial local | Luz Karime | Pendiente | Pendiente |
+| T22 — Eliminar historial y contexto | Luz Karime | Pendiente | Pendiente |
+| T23 — Integrar frontend y backend | Luz Karime y Sebastian Morelo | En progreso | Parcial |
+| T24 — Mostrar estados de carga y errores | Luz Karime | En progreso | Parcial |
+| T25 — Adaptar interfaz y accesibilidad | Luz Karime | En progreso | Parcial |
+| T26 — Presentar privacidad y atribuciones | Luz Karime | Pendiente | Pendiente |
+| T27 — Verificar seguridad y privacidad | Luz Karime y Sebastian Morelo | Pendiente | Pendiente |
+| T28 — Ejecutar pruebas unitarias y de integración | Luz Karime y Sebastian Morelo | En progreso | Parcial |
+| T29 — Verificar rendimiento | Luz Karime y Sebastian Morelo | Pendiente | Pendiente |
+| T30 — Ejecutar aceptación y regresión | Luz Karime y Sebastian Morelo | Pendiente | Pendiente |
+| T31 — Completar documentación | Luz Karime y Sebastian Morelo | Pendiente | Pendiente |
+| T32 — Preparar entrega final | Luz Karime y Sebastian Morelo | Pendiente | Pendiente |
 
 ## 11. Checklist final
 
@@ -677,8 +683,8 @@ No se han ejecutado pruebas ni registrado defectos todavía. Agregar una fila po
 
 ## 12. Cierre
 
-- **Estado del proyecto:** Pendiente.
-- **Tareas completadas:** 0 de 32.
-- **Pruebas ejecutadas:** 0.
-- **Errores pendientes:** ninguno registrado; no implica ausencia de defectos.
-- **Observaciones:** tecnologías propuestas, proveedores, alcance móvil, RN-05 y demás decisiones pendientes requieren aprobación. No se ha generado código de implementación.
+- **Estado del proyecto:** En desarrollo (actualizado el 2026-12-02).
+- **Tareas completadas:** 0 de 32 según la regla 6 (ninguna tiene aún revisión cruzada registrada); 9 en revisión, 11 en progreso y 12 pendientes.
+- **Pruebas ejecutadas:** automatizadas, 107 en el backend (proveedores simulados) y 34 en el frontend; las pruebas reales de integración, rendimiento, accesibilidad y aceptación siguen pendientes.
+- **Errores pendientes:** 1 abierto (E-01); ver sección 9.
+- **Observaciones:** la implementación avanzó antes de aprobar T01 a T03; las ampliaciones RF-14 a RF-17 y las desviaciones D-01 a D-07 (PLAN.md §18) requieren decisión del equipo, igual que tecnologías, proveedores, alcance móvil y RN-05. Asignación: Luz Karime (frontend) y Sebastian Morelo (backend).
