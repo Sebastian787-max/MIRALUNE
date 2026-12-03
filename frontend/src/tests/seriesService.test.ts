@@ -2,6 +2,8 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import {
   diversifyByGenre,
   INITIAL_RECOMMENDATION_LIMIT,
+  prioritizeRecommendations,
+  rankSimilarSeries,
 } from '../services/recommendationUtils';
 
 const defaultPreferences = {
@@ -16,6 +18,12 @@ async function loadRealServices(allowCatalogEndpoints = false) {
   vi.stubEnv('VITE_USE_MOCK_API', 'false');
   vi.stubEnv('VITE_API_BASE_URL', 'http://localhost:8000');
   vi.stubEnv('VITE_ENABLE_UNAPPROVED_ENDPOINTS', String(allowCatalogEndpoints));
+  vi.resetModules();
+  return import('../services/seriesService');
+}
+
+async function loadMockServices() {
+  vi.stubEnv('VITE_USE_MOCK_API', 'true');
   vi.resetModules();
   return import('../services/seriesService');
 }
@@ -194,20 +202,41 @@ describe('getRecommendations', () => {
           }),
           { status: 200 },
         ),
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ genres: [{ id: 18, name: 'Drama' }] }), {
+          status: 200,
+        }),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            results: Array.from({ length: 5 }, (_, index) => ({
+              id: `popular-${index}`,
+              source: 'tmdb',
+              title: `Drama popular ${index}`,
+              firstAirDate: '2023-01-01',
+              genres: ['Drama'],
+            })),
+          }),
+          { status: 200 },
+        ),
       );
     vi.stubGlobal('fetch', fetchMock);
-    const { getRecommendations } = await loadRealServices();
+    const { getRecommendations } = await loadRealServices(true);
 
     const result = await getRecommendations({ source: 'tmdb', id: 'seed' });
 
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock).toHaveBeenCalledTimes(4);
     expect(
       JSON.parse(String(fetchMock.mock.calls[1]?.[1]?.body)),
     ).toMatchObject({
       message: 'Recomiéndame series parecidas a «Serie base».',
       preferences: { genres: ['Drama'] },
     });
-    expect(result.map(({ series }) => series.id)).toEqual(['other']);
+    expect(result).toHaveLength(6);
+    expect(new Set(result.map(({ series }) => series.id)).size).toBe(6);
+    expect(result.map(({ series }) => series.id)).not.toContain('seed');
   });
 });
 
@@ -229,6 +258,102 @@ test('prepara doce recomendaciones y prioriza géneros distintos', () => {
   expect(
     new Set(recommendations.slice(0, 4).flatMap(({ genres }) => genres)).size,
   ).toBe(4);
+});
+
+test('prioriza anime sobre rating y popularidad de otros géneros', () => {
+  const reference = {
+    id: 'jujutsu',
+    source: 'tmdb',
+    title: 'Jujutsu Kaisen',
+    originalTitle: '呪術廻戦',
+    firstAirDate: '2020-10-03',
+    genres: ['Animación', 'Action & Adventure', 'Sci-Fi & Fantasy'],
+    rating: 8.5,
+  };
+  const candidates = [
+    {
+      series: {
+        id: 'live-action',
+        source: 'tmdb',
+        title: 'Serie de acción real',
+        firstAirDate: '2025-01-01',
+        genres: ['Action & Adventure', 'Drama'],
+        rating: 9.8,
+      },
+      reason: 'Muy popular',
+    },
+    {
+      series: {
+        id: 'anime',
+        source: 'tmdb',
+        title: 'Anime recomendado',
+        originalTitle: '新しいアニメ',
+        firstAirDate: '2024-01-01',
+        genres: ['Animación', 'Sci-Fi & Fantasy'],
+        rating: 7.1,
+      },
+      reason: 'Comparte origen y tipo',
+    },
+  ];
+
+  const result = prioritizeRecommendations(
+    candidates,
+    [reference],
+    ['Animación', 'Sci-Fi & Fantasy'],
+  );
+
+  expect(result[0]?.series.id).toBe('anime');
+  expect(result[1]?.series.id).toBe('live-action');
+});
+
+test('completa al menos seis parecidas distintas y relaja los géneros', () => {
+  const reference = {
+    id: 'base',
+    source: 'tmdb',
+    title: 'Serie base',
+    firstAirDate: '2024-01-01',
+    genres: ['Drama', 'Comedia'],
+  };
+  const candidates = [
+    ...Array.from({ length: 2 }, (_, index) => ({
+      id: `exact-${index}`,
+      source: 'tmdb',
+      title: `Coincidencia exacta ${index}`,
+      firstAirDate: '2023-01-01',
+      genres: ['Drama', 'Comedia'],
+    })),
+    ...Array.from({ length: 4 }, (_, index) => ({
+      id: `one-${index}`,
+      source: 'tmdb',
+      title: `Coincidencia parcial ${index}`,
+      firstAirDate: '2022-01-01',
+      genres: [index % 2 ? 'Drama' : 'Comedia', 'Misterio'],
+    })),
+    {
+      id: 'base',
+      source: 'tmdb',
+      title: 'Serie base',
+      firstAirDate: '2024-01-01',
+      genres: ['Drama', 'Comedia'],
+    },
+  ];
+
+  const result = rankSimilarSeries(candidates, reference);
+
+  expect(result).toHaveLength(6);
+  expect(new Set(result.map(({ id }) => id)).size).toBe(6);
+  expect(result.map(({ id }) => id)).not.toContain('base');
+});
+
+test('la API simulada completa seis parecidas sin repetir la semilla', async () => {
+  const { getRecommendations } = await loadMockServices();
+
+  const result = await getRecommendations({ source: 'demo', id: '3' });
+  const ids = result.map(({ series }) => series.id);
+
+  expect(result.length).toBeGreaterThanOrEqual(6);
+  expect(new Set(ids).size).toBe(ids.length);
+  expect(ids).not.toContain('3');
 });
 
 test('usa id string en la ruta codificada de detalle', async () => {

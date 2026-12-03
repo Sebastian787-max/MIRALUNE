@@ -16,6 +16,8 @@ import {
 import {
   diversifyByGenre,
   INITIAL_RECOMMENDATION_LIMIT,
+  rankSeriesSearch,
+  rankSimilarSeries,
 } from './recommendationUtils';
 
 const MOCK_LATENCY_MS = 250;
@@ -205,6 +207,38 @@ const SERIES: MockSeries[] = [
     synopsis:
       'Los equipos técnicos cuentan los rodajes más caóticos de la televisión.',
   },
+  {
+    id: '17',
+    title: 'Ecos de Kioto',
+    originalTitle: '京都のこだま',
+    firstAirDate: '2024-02-16',
+    genres: ['Animación', 'Fantasía'],
+    rating: 8.6,
+    popularity: 88,
+    synopsis:
+      'Un aprendiz de alquimista encuentra espíritus ligados a un antiguo manga.',
+  },
+  {
+    id: '18',
+    title: 'Lluvia de Cometas',
+    originalTitle: '彗星の雨',
+    firstAirDate: '2023-08-11',
+    genres: ['Animación', 'Drama'],
+    rating: 8.2,
+    popularity: 79,
+    synopsis:
+      'Un grupo de estudiantes protege una ciudad durante una lluvia sobrenatural.',
+  },
+  {
+    id: '19',
+    title: 'Servicio de Medianoche',
+    firstAirDate: '2025-01-10',
+    genres: ['Drama', 'Comedia'],
+    rating: 7.9,
+    popularity: 72,
+    synopsis:
+      'Un chef joven sirve sándwiches mientras intenta salvar el restaurante familiar.',
+  },
 ].map((series) => ({ ...series, source: SOURCE }));
 
 /** Simula la latencia de red y respeta la cancelación como lo haría fetch. */
@@ -222,12 +256,6 @@ function delay(signal?: AbortSignal): Promise<void> {
     else signal?.addEventListener('abort', abort, { once: true });
   });
 }
-
-const normalize = (text: string) =>
-  text
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase();
 
 const byPopularity = (a: MockSeries, b: MockSeries) =>
   b.popularity - a.popularity;
@@ -249,11 +277,10 @@ export const mockSeriesApi = {
     const recommendations = diversifyByGenre(
       [...SERIES].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0)),
       INITIAL_RECOMMENDATION_LIMIT,
-    )
-      .map((series) => ({
-        series,
-        reason: 'Valoración alta en el catálogo de demostración',
-      }));
+    ).map((series) => ({
+      series,
+      reason: 'Valoración alta en el catálogo de demostración',
+    }));
     return {
       type: 'recommendations',
       message: 'Estas series coinciden con tu consulta de demostración.',
@@ -268,15 +295,9 @@ export const mockSeriesApi = {
     };
   },
 
-  async searchSeries(
-    text: string,
-    signal?: AbortSignal,
-  ): Promise<Series[]> {
+  async searchSeries(text: string, signal?: AbortSignal): Promise<Series[]> {
     await delay(signal);
-    const needle = normalize(text.trim());
-    return SERIES.filter((series) => normalize(series.title).includes(needle))
-      .sort(byPopularity)
-      .slice(0, SEARCH_LIMIT);
+    return rankSeriesSearch(SERIES, text, SEARCH_LIMIT);
   },
 
   async getSeries(ref: SeriesRef, signal?: AbortSignal): Promise<Series> {
@@ -293,28 +314,18 @@ export const mockSeriesApi = {
       return diversifyByGenre(
         [...SERIES].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0)),
         INITIAL_RECOMMENDATION_LIMIT,
-      )
-        .map((series) => ({
-          series,
-          reason: 'Valoración alta en el catálogo de demostración',
-        }));
+      ).map((series) => ({
+        series,
+        reason: 'Valoración alta en el catálogo de demostración',
+      }));
     }
     const base = findSeries(seed);
-    return SERIES.filter((item) => item.id !== base.id)
-      .map((series) => ({
+    return rankSimilarSeries(SERIES, base, INITIAL_RECOMMENDATION_LIMIT).map(
+      (series) => ({
         series,
-        shared: series.genres.filter((genre) => base.genres.includes(genre)),
-      }))
-      .filter(({ shared }) => shared.length > 0)
-      .sort(
-        (a, b) =>
-          b.shared.length - a.shared.length || byPopularity(a.series, b.series),
-      )
-      .map(({ series, shared }) => ({
-        series,
-        reason: `Comparte ${shared.join(' y ').toLowerCase()}`,
-      }))
-      .slice(0, INITIAL_RECOMMENDATION_LIMIT);
+        reason: `Comparte contexto o géneros con ${base.title}.`,
+      }),
+    );
   },
 
   async getPopularSeries(
