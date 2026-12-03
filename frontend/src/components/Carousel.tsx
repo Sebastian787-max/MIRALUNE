@@ -3,6 +3,7 @@ import {
   isValidElement,
   useLayoutEffect,
   useRef,
+  useState,
   type ReactNode,
 } from 'react';
 import { prefersReducedMotion } from '../utils/motion';
@@ -15,21 +16,12 @@ interface CarouselProps {
   children: ReactNode;
 }
 
-const MIN_ITEMS_PER_CYCLE = 8;
-
 /** Lista horizontal desplazable con botones de avance para ratón y teclado. */
 export function Carousel({ label, children }: CarouselProps) {
   const trackRef = useRef<HTMLUListElement>(null);
   const segmentWidthRef = useRef(0);
-  const items = Children.toArray(children);
-  const repetitionsPerCycle =
-    items.length === 0
-      ? 0
-      : Math.max(1, Math.ceil(MIN_ITEMS_PER_CYCLE / items.length));
-  const cycleItems = Array.from(
-    { length: repetitionsPerCycle },
-    () => items,
-  ).flat();
+  const items = uniqueChildren(Children.toArray(children));
+  const [isLooping, setIsLooping] = useState(false);
   const itemSignature = items
     .map((item, index) =>
       isValidElement(item) && item.key !== null ? item.key : index,
@@ -39,8 +31,38 @@ export function Carousel({ label, children }: CarouselProps) {
   useLayoutEffect(() => {
     const track = trackRef.current;
     if (!track) return;
+    const measure = () => {
+      const firstItem = track.children.item(0);
+      if (!(firstItem instanceof HTMLElement)) {
+        setIsLooping(false);
+        return;
+      }
+      const itemWidth = firstItem.getBoundingClientRect().width;
+      const gap = Number.parseFloat(getComputedStyle(track).columnGap) || 0;
+      const visibleItems =
+        itemWidth > 0
+          ? Math.max(
+              1,
+              Math.floor((track.clientWidth + gap) / (itemWidth + gap)),
+            )
+          : items.length + 1;
+      setIsLooping(items.length > visibleItems);
+    };
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(track);
+    return () => observer.disconnect();
+  }, [itemSignature, items.length]);
+
+  useLayoutEffect(() => {
+    const track = trackRef.current;
+    if (!track || !isLooping) {
+      segmentWidthRef.current = 0;
+      return;
+    }
     const firstItem = track.children.item(0);
-    const nextCycleItem = track.children.item(cycleItems.length);
+    const nextCycleItem = track.children.item(items.length);
     if (
       !(firstItem instanceof HTMLElement) ||
       !(nextCycleItem instanceof HTMLElement)
@@ -57,7 +79,7 @@ export function Carousel({ label, children }: CarouselProps) {
         element.tabIndex = -1;
       });
     track.scrollLeft = segmentWidthRef.current;
-  }, [cycleItems.length, itemSignature, items.length]);
+  }, [isLooping, itemSignature, items.length]);
 
   const scroll = (direction: 1 | -1) => {
     const track = trackRef.current;
@@ -80,23 +102,26 @@ export function Carousel({ label, children }: CarouselProps) {
 
   return (
     <div className={styles.carousel}>
-      <button
-        type="button"
-        className={`${styles.arrow} ${styles.previous}`}
-        onClick={() => scroll(-1)}
-        aria-label={`Desplazar ${label} hacia atrás`}
-      >
-        ‹
-      </button>
+      {isLooping && (
+        <button
+          type="button"
+          className={`${styles.arrow} ${styles.previous}`}
+          onClick={() => scroll(-1)}
+          aria-label={`Desplazar ${label} hacia atrás`}
+        >
+          ‹
+        </button>
+      )}
       <ul
         ref={trackRef}
         className={styles.track}
         aria-label={label}
         onScroll={keepLooping}
       >
-        {[0, 1, 2].flatMap((cycle) =>
-          cycleItems.map((item, index) => {
-            const isAccessibleCopy = cycle === 1 && index < items.length;
+        {(isLooping ? [0, 1, 2] : [0]).flatMap((cycle) =>
+          items.map((item, index) => {
+            const isAccessibleCopy =
+              (!isLooping || cycle === 1) && index < items.length;
             return (
               <li key={`${cycle}-${index}`} aria-hidden={!isAccessibleCopy}>
                 {item}
@@ -105,14 +130,29 @@ export function Carousel({ label, children }: CarouselProps) {
           }),
         )}
       </ul>
-      <button
-        type="button"
-        className={`${styles.arrow} ${styles.next}`}
-        onClick={() => scroll(1)}
-        aria-label={`Desplazar ${label} hacia adelante`}
-      >
-        ›
-      </button>
+      {isLooping && (
+        <button
+          type="button"
+          className={`${styles.arrow} ${styles.next}`}
+          onClick={() => scroll(1)}
+          aria-label={`Desplazar ${label} hacia adelante`}
+        >
+          ›
+        </button>
+      )}
     </div>
   );
+}
+
+function uniqueChildren(items: ReactNode[]) {
+  const seen = new Set<string>();
+  return items.filter((item, index) => {
+    const key =
+      isValidElement(item) && item.key !== null
+        ? String(item.key)
+        : `index:${index}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }

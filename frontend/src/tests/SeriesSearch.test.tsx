@@ -29,3 +29,15 @@ test('informa cuando no hay resultados', async () => {
     await screen.findByText('No encontramos series para «zzzz».'),
   ).toBeInTheDocument();
 });
+
+test('busca por palabras de la sinopsis sin distinguir tildes', async () => {
+  render(<SeriesSearch onSelect={vi.fn()} />);
+
+  await userEvent.type(screen.getByRole('combobox'), 'chef joven sandwiches');
+
+  expect(
+    await screen.findByRole('option', {
+      name: /Servicio de Medianoche/,
+    }),
+  ).toBeInTheDocument();
+});

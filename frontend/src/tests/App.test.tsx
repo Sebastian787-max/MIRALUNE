@@ -96,6 +96,32 @@ test('omitir el cuestionario muestra recomendaciones populares', async () => {
   expect(localStorage.getItem('miralune:tasteProfile')).not.toBeNull();
 });
 
+test('recomendadas prioriza anime cuando la semilla es anime', async () => {
+  sessionStorage.setItem('miralune:introSeen', 'true');
+  localStorage.setItem(
+    'miralune:tasteProfile',
+    JSON.stringify({
+      genres: [7],
+      era: 'any',
+      length: 'any',
+      pace: 'balanced',
+      tone: [],
+      seedSeries: [{ source: 'demo', id: '17' }],
+      skipped: false,
+    }),
+  );
+  render(<App />);
+
+  const recommendations = await screen.findByRole('list', {
+    name: 'Recomendadas para ti',
+  });
+  await waitFor(() =>
+    expect(within(recommendations).getAllByRole('button')[0]).toHaveTextContent(
+      'Lluvia de Cometas',
+    ),
+  );
+});
+
 test('al elegir una búsqueda abre la ficha y permite cambiar el país', async () => {
   sessionStorage.setItem('miralune:introSeen', 'true');
   localStorage.setItem(

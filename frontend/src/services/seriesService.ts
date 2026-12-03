@@ -1,4 +1,11 @@
 import { mockSeriesApi } from './mockSeries';
+import {
+  MIN_SIMILAR_RECOMMENDATIONS,
+  rankSeriesSearch,
+  rankSimilarSeries,
+  seriesKey,
+  uniqueSeries,
+} from './recommendationUtils';
 
 export type RecommendationResponseType =
   'recommendations' | 'clarification' | 'no_results' | 'out_of_scope';
@@ -96,6 +103,7 @@ const API_BASE_URL: string =
   import.meta.env.VITE_API_BASE_URL ?? 'http://127.0.0.1:8000';
 const UNAPPROVED_ENDPOINTS_ENABLED =
   import.meta.env.VITE_ENABLE_UNAPPROVED_ENDPOINTS === 'true';
+const knownSeries = new Map<string, Series>();
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   let response: Response;
@@ -170,17 +178,22 @@ export async function requestRecommendations(
       body: JSON.stringify(payload),
     },
   );
+  rememberSeries(response.recommendations.map(({ series }) => series));
   return parseRecommendationResponse(response);
 }
 
-export function getSeries(ref: SeriesRef, signal?: AbortSignal) {
+export async function getSeries(ref: SeriesRef, signal?: AbortSignal) {
   if (IS_MOCK_API || ref.source === 'demo') {
-    return mockSeriesApi.getSeries(ref, signal);
+    const series = await mockSeriesApi.getSeries(ref, signal);
+    rememberSeries([series]);
+    return series;
   }
-  return request<Series>(
+  const series = await request<Series>(
     `/api/series/${encodeURIComponent(ref.source)}/${encodeURIComponent(ref.id)}`,
     { signal },
   );
+  rememberSeries([series]);
+  return series;
 }
 
 export function getWatchProviders(
@@ -220,8 +233,9 @@ export async function getRecommendations(
 
   let message = 'Recomiéndame series de televisión populares y bien valoradas.';
   let preferences: Preferences | undefined;
+  let baseSeries: Series | undefined;
   if (seed) {
-    const baseSeries = await getSeries(seed, signal);
+    baseSeries = await getSeries(seed, signal);
     message = `Recomiéndame series parecidas a «${baseSeries.title}».`;
     preferences = {
       genres: baseSeries.genres,
@@ -232,34 +246,77 @@ export async function getRecommendations(
     };
   }
 
-  const response = await requestRecommendations(
-    { message, preferences },
-    signal,
-  );
-  if (response.type === 'clarification' || response.type === 'out_of_scope') {
-    throw new ApiError(
-      response.message,
-      `RECOMMENDATION_${response.type.toUpperCase()}`,
+  const initial: Recommendation[] = [];
+  let providerError: unknown;
+  try {
+    const response = await requestRecommendations(
+      { message, preferences },
+      signal,
     );
+    if (response.type === 'clarification' || response.type === 'out_of_scope') {
+      throw new ApiError(
+        response.message,
+        `RECOMMENDATION_${response.type.toUpperCase()}`,
+      );
+    }
+    initial.push(...response.recommendations);
+  } catch (error) {
+    if (signal?.aborted) throw error;
+    providerError = error;
   }
-  return response.recommendations.filter(
-    ({ series }) =>
-      !seed || series.source !== seed.source || series.id !== seed.id,
+
+  if (!seed) return initial;
+
+  if (!baseSeries) return initial;
+  const candidates = initial.map(({ series }) => series);
+  if (candidates.length < MIN_SIMILAR_RECOMMENDATIONS) {
+    try {
+      const genres = await getGenres(signal);
+      for (const genreName of baseSeries.genres.slice(0, 2)) {
+        const genreId = genres.find(({ name }) => name === genreName)?.id;
+        if (genreId === undefined) continue;
+        candidates.push(...(await getPopularSeries(genreId, signal)));
+      }
+      if (
+        uniqueSeries(candidates, new Set([seriesKey(baseSeries)])).length <
+        MIN_SIMILAR_RECOMMENDATIONS
+      ) {
+        candidates.push(...(await getPopularSeries(null, signal)));
+      }
+    } catch (error) {
+      if (signal?.aborted) throw error;
+      if (initial.length === 0 && providerError) throw providerError;
+    }
+  }
+  const reasons = new Map(
+    initial.map(({ series, reason }) => [seriesKey(series), reason]),
   );
+  return rankSimilarSeries(candidates, baseSeries).map((series) => ({
+    series,
+    reason:
+      reasons.get(seriesKey(series)) ??
+      `Comparte géneros o contexto con ${baseSeries.title}.`,
+  }));
 }
 
 /** Busca series verificadas cuando el modo API está habilitado. */
-export async function searchSeries(
-  text: string,
-  signal?: AbortSignal,
-) {
+export async function searchSeries(text: string, signal?: AbortSignal) {
   if (IS_MOCK_API) return mockSeriesApi.searchSeries(text, signal);
   ensureApprovedEndpointFeature();
   const params = new URLSearchParams({ q: text, limit: '8' });
-  return request<{ results: Series[] }>(
-    `/api/series/search?${params.toString()}`,
-    { signal },
-  ).then((body) => body.results);
+  try {
+    const body = await request<{ results: Series[] }>(
+      `/api/series/search?${params.toString()}`,
+      { signal },
+    );
+    rememberSeries(body.results);
+  } catch (error) {
+    if (signal?.aborted) throw error;
+    const local = rankSeriesSearch([...knownSeries.values()], text, 8);
+    if (local.length > 0) return local;
+    throw error;
+  }
+  return rankSeriesSearch([...knownSeries.values()], text, 8);
 }
 
 /** Carga series populares del catálogo cuando el modo API está habilitado. */
@@ -271,8 +328,14 @@ export async function getPopularSeries(
   ensureApprovedEndpointFeature();
   const params = new URLSearchParams({ limit: '20' });
   if (genreId !== null) params.set('genreId', String(genreId));
-  return request<{ results: Series[] }>(
+  const body = await request<{ results: Series[] }>(
     `/api/series/popular?${params.toString()}`,
     { signal },
-  ).then((body) => body.results);
+  );
+  rememberSeries(body.results);
+  return body.results;
+}
+
+function rememberSeries(series: readonly Series[]) {
+  series.forEach((item) => knownSeries.set(seriesKey(item), item));
 }

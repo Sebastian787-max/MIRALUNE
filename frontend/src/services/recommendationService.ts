@@ -7,11 +7,16 @@ import {
   requestRecommendations,
   type Genre,
   type Recommendation,
+  type Series,
 } from './seriesService';
 import {
   toBackendPreferences,
   type EffectiveRecommendationProfile,
 } from '../features/recommendations/tasteProfile';
+import {
+  INITIAL_RECOMMENDATION_LIMIT,
+  prioritizeRecommendations,
+} from './recommendationUtils';
 
 const RECOMMENDATION_TIMEOUT_MS = 7_000;
 
@@ -26,7 +31,7 @@ export async function loadPersonalizedRecommendations(
   signal: AbortSignal,
 ): Promise<PersonalizedRecommendationResult> {
   if (IS_MOCK_API) {
-    return mockResult(profile, signal);
+    return mockResult(profile, genres, signal);
   }
 
   const timeoutController = new AbortController();
@@ -36,17 +41,21 @@ export async function loadPersonalizedRecommendations(
     () => timeoutController.abort(),
     RECOMMENDATION_TIMEOUT_MS,
   );
+  let referenceSeries: Series[] = [];
 
   try {
-    const seedTitles = await Promise.all(
-      profile.seedSeries.map(async (reference) => {
-        try {
-          return (await getSeries(reference, timeoutController.signal)).title;
-        } catch {
-          return null;
-        }
-      }),
-    );
+    referenceSeries = (
+      await Promise.all(
+        profile.seedSeries.map(async (reference) => {
+          try {
+            return await getSeries(reference, timeoutController.signal);
+          } catch {
+            return null;
+          }
+        }),
+      )
+    ).filter((series): series is Series => series !== null);
+    const seedTitles = referenceSeries.map(({ title }) => title);
     const response = await requestRecommendations(
       {
         message: buildRecommendationMessage(profile, seedTitles),
@@ -55,9 +64,34 @@ export async function loadPersonalizedRecommendations(
       timeoutController.signal,
     );
     if (response.type === 'recommendations') {
+      const preferredGenres = toBackendPreferences(profile, genres).genres;
+      const enriched = [...response.recommendations];
+      for (const genreName of preferredGenres.slice(0, 2)) {
+        const genreId = genres.find(({ name }) => name === genreName)?.id;
+        if (genreId === undefined) continue;
+        try {
+          const popular = await getPopularSeries(
+            genreId,
+            timeoutController.signal,
+          );
+          enriched.push(
+            ...popular.map((series) => ({
+              series,
+              reason: `Popular dentro de tus gustos de ${genreName}.`,
+            })),
+          );
+        } catch {
+          if (timeoutController.signal.aborted) break;
+        }
+      }
       return {
         recommendations: filterRecommendations(
-          response.recommendations,
+          prioritizeRecommendations(
+            enriched,
+            referenceSeries,
+            preferredGenres,
+            INITIAL_RECOMMENDATION_LIMIT,
+          ),
           profile,
         ),
         source: 'recommendations',
@@ -74,17 +108,21 @@ export async function loadPersonalizedRecommendations(
     const popular = await getPopularSeries(profile.genres[0] ?? null, signal);
     return {
       recommendations: filterRecommendations(
-        popular.map((series) => ({
-          series,
-          reason: profile.subtitle,
-        })),
+        prioritizeRecommendations(
+          popular.map((series) => ({
+            series,
+            reason: profile.subtitle,
+          })),
+          referenceSeries,
+          toBackendPreferences(profile, genres).genres,
+        ),
         profile,
       ),
       source: 'popular',
     };
   } catch (error) {
     if (signal.aborted) throw error;
-    return mockResult(profile, signal);
+    return mockResult(profile, genres, signal);
   }
 }
 
@@ -125,19 +163,35 @@ function filterRecommendations(
 
 async function mockResult(
   profile: EffectiveRecommendationProfile,
+  genres: Genre[],
   signal: AbortSignal,
 ): Promise<PersonalizedRecommendationResult> {
   try {
+    const referenceSeries = (
+      await Promise.all(
+        profile.seedSeries.map(async (reference) => {
+          try {
+            return await mockSeriesApi.getSeries(reference, signal);
+          } catch {
+            return null;
+          }
+        }),
+      )
+    ).filter((series): series is Series => series !== null);
     const recommendations = await mockSeriesApi.getRecommendations(
       null,
       signal,
     );
     return {
       recommendations: filterRecommendations(
-        recommendations.map((item) => ({
-          ...item,
-          reason: `${profile.subtitle}. ${item.reason}`,
-        })),
+        prioritizeRecommendations(
+          recommendations.map((item) => ({
+            ...item,
+            reason: `${profile.subtitle}. ${item.reason}`,
+          })),
+          referenceSeries,
+          toBackendPreferences(profile, genres).genres,
+        ),
         profile,
       ),
       source: 'mock',

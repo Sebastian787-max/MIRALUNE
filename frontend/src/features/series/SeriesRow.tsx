@@ -4,6 +4,7 @@ import { ErrorMessage } from '../../components/ErrorMessage';
 import { Skeleton } from '../../components/Skeleton';
 import type { AsyncState } from '../../hooks/useAsync';
 import type { Recommendation, Series } from '../../services/seriesService';
+import { uniqueSeries } from '../../services/recommendationUtils';
 import { SeriesCard } from './SeriesCard';
 import styles from './SeriesRow.module.css';
 
@@ -41,13 +42,19 @@ export function SeriesRow({
   } else if (state.status === 'success' && state.data.length === 0) {
     content = <p className={styles.empty}>{emptyMessage}</p>;
   } else if (state.status === 'success') {
+    const items = uniqueSeries(
+      state.data.map(toItem).map(({ series, reason }) => ({
+        ...series,
+        reason,
+      })),
+    );
     content = (
       <Carousel label={title}>
-        {state.data.map(toItem).map(({ series, reason }) => (
+        {items.map((series) => (
           <SeriesCard
             key={`${series.source}-${series.id}`}
             series={series}
-            reason={reason}
+            reason={series.reason}
             onSelect={onSelect}
           />
         ))}
