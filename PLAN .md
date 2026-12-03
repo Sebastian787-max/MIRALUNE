@@ -9,53 +9,155 @@
 | Proyecto | Miralune |
 | Versión | 1.0.0 |
 | Responsables | Luz Karime - Sebastian Morelo |
-| Fecha | 2026-11-25 |
+| Fecha | 2026-11-25 (actualizado 2026-12-02) |
 | Estado | Borrador |
 | Metodología | Spec-Driven Development (SDD) |
 
 ## 1. Objetivo del plan
 
-Definir una estrategia técnica sencilla para construir Miralune: una aplicación web adaptable a móviles que recomienda series reales estrenadas desde 2017 hasta el año actual mediante un chatbot, filtros y consultas externas. El historial permanecerá local y no se requiere base de datos propia. Este plan no autoriza iniciar la implementación.
+Definir una estrategia técnica sencilla para construir Miralune: una aplicación web adaptable a móviles que recomienda series reales estrenadas desde 2017 hasta el año actual mediante un chatbot, filtros y consultas externas. El historial permanecerá local y no se requiere base de datos propia. La implementación comenzó antes de la aprobación formal de este plan; su estado real y las desviaciones respecto de él se registran en la sección 18 y en TASKS.md.
 
 ## 2. Documentos de referencia
 
-- [CONSTITUTION.md](./CONSTITUTION.md) — versión 1.0.0, borrador disponible en la conversación.
-- [PROJECT_SPEC.md](./PROJECT_SPEC.md) — versión 1.0.0, borrador.
+- [CONSTITUTION.md](./CONSTITUTION.md) — versión 1.0.1, borrador.
+- [PROJECT_SPEC.md](./PROJECT_SPEC.md) — versión 1.1.0, borrador.
 - Decisiones de clarificación: no se dispone de un registro aprobado; las decisiones pendientes se enumeran en la sección 13.
 
 ## 3. Tecnologías y dependencias
 
-| Tecnología | Uso | Versión acordada |
-|---|---|---|
-| React | Interfaz | Predefinida |
-| Vite | Desarrollo y compilación | Predefinida |
-| Python | Backend | Predefinida |
-| Git y GitHub | Control de versiones | Predefinida |
+Tecnologías seleccionadas por el equipo el 2026-11-30. Las versiones de React, TypeScript, Vite, Python y FastAPI se verificaron contra fuentes oficiales en esa fecha; las demás se fijan por versión mayor y se congelan con lockfile en T03, T05 y T06. Las versiones siguen sujetas a la aprobación de T03.
 
-Las versiones compatibles se fijarán durante la preparación. Se verificarán licencias, atribuciones, costos, límites de consumo y retención de datos antes de aprobar dependencias y proveedores. No se propone PostgreSQL, ORM, Redis ni una biblioteca global de estado. Las dependencias nuevas requieren autorización conforme a la constitución.
+### 3.1. Frontend
+
+| Tecnología | Versión | Uso |
+|---|---|---|
+| Node.js (LTS) | ≥ 22.12 | Entorno de ejecución de las herramientas (requisito de Vite 8) |
+| React | 19.3 | Interfaz de usuario |
+| TypeScript | 6.0 | Lenguaje del frontend |
+| Vite | 8.1 | Servidor de desarrollo y compilación |
+| React Router | 7 | Navegación entre vistas (modo biblioteca). Aún no instalado: el frontend es de una sola vista (ver §18) |
+| CSS Modules + variables CSS | Nativo de Vite | Estilos y diseño responsive, sin biblioteca adicional |
+| Fetch API + AbortController | Nativo del navegador | Comunicación con el backend y cancelación de solicitudes |
+| localStorage | Nativo del navegador | Historial local versionado |
+| Vitest + React Testing Library | Vitest 4 | Pruebas unitarias y de componentes |
+| ESLint (typescript-eslint, react-hooks, jsx-a11y) y Prettier | Versión estable vigente | Calidad, formato y accesibilidad estática |
+| npm | Incluido con Node.js | Gestión de paquetes con `package-lock.json` |
+| @fontsource/poppins | 5.3.0 | Tipografía autoalojada. Dependencia en uso que no estaba en la matriz; pendiente de aprobación (constitución §2) |
+
+Se eligió TypeScript 6.0 y no 7.0: la versión 7.0 (julio de 2026) aún no incluye una API estable para herramientas como typescript-eslint, que se espera con la 7.1. Se reevaluará la migración cuando exista.
+
+### 3.2. Backend
+
+| Tecnología | Versión | Uso |
+|---|---|---|
+| Python | 3.14 | Lenguaje del backend |
+| FastAPI | 0.162 (fijar versión exacta) | Framework de la API REST |
+| Uvicorn | Versión estable vigente | Servidor ASGI |
+| Pydantic + pydantic-settings | 2.x | Contratos, validación de datos y configuración por variables de entorno |
+| httpx | Versión estable vigente | Cliente HTTP asíncrono hacia TMDB |
+| SDK oficial de Anthropic para Python | Versión estable vigente | Adaptador conversacional |
+| pytest, pytest-asyncio y respx | Versión estable vigente | Pruebas; respx simula las respuestas de httpx |
+| Ruff | Versión estable vigente | Análisis estático y formato |
+| venv + pip | Incluido con Python | Entorno virtual y `requirements.txt` con versiones fijadas |
+
+Python 3.15 se publicó el 9 de octubre de 2026; se usa 3.14 porque es una versión con un año de madurez y el ecosistema de bibliotecas ya la soporta. FastAPI aún no tiene versión 1.0 y publica cambios con frecuencia, por lo que su versión se fija de forma exacta.
+
+Versiones fijadas en `requirements.txt` (2026-12-02): fastapi 0.162.0, uvicorn 0.40.0, httpx 0.28.1, pydantic-settings 2.12.0, anthropic 2.15.0, pytest 9.0.2, pytest-asyncio 1.5.0, respx 0.23.1 y ruff 0.17.6.
+
+### 3.3. Servicios externos
+
+| Servicio | Uso | Observaciones |
+|---|---|---|
+| TMDB API v3 | Metadatos de series, fechas originales y carátulas | Verificar términos, atribución obligatoria y límites en T02 |
+| API de Claude (Anthropic), modelo `claude-haiku-5-5` | Interpretación del lenguaje natural y redacción de explicaciones | Verificar costos y retención de datos en T02. Queda detrás de un puerto, por lo que se puede sustituir sin tocar las reglas de negocio |
+
+Las claves de ambos servicios viven únicamente en el backend, en variables de entorno.
+
+### 3.4. Herramientas de proyecto
+
+Git y GitHub (control de versiones, Pull Requests), Conventional Commits y las ramas definidas en la constitución.
+
+No se incluye PostgreSQL, ORM, Redis, Redux ni Zustand, axios, Tailwind, microservicios ni contenedores obligatorios. Cualquier dependencia no listada aquí requiere autorización conforme a la constitución.
 
 ## 4. Arquitectura técnica
 
-Se propone una arquitectura cliente-servidor con un backend monolítico modular. El frontend y el backend serán aplicaciones separadas dentro de un mismo repositorio. El backend se ejecutará como un único servicio, organizado por responsabilidades.
+### 4.1. Visión general
+
+Miralune es una aplicación cliente-servidor: una SPA (aplicación de una sola página) en React que consume una API REST sin estado, implementada como un monolito modular en Python. Frontend y backend son aplicaciones separadas, cada una en su propio repositorio (MIRALUNE y Bakcend-Miralune). El backend se ejecuta como un único servicio organizado por responsabilidades.
 
 Esta arquitectura facilita el aprendizaje, las pruebas y el mantenimiento, sin introducir microservicios, colas de mensajes, contenedores obligatorios ni infraestructura distribuida.
 
 ```text
 Usuario (computador o móvil)
           |
-Frontend React + Vite ---- Historial local del navegador
+Frontend: React 19 + TypeScript + Vite ---- localStorage (historial)
           |
-      REST / JSON
+      REST / JSON (camelCase)
           |
-Backend Python + FastAPI (propuesto)
+Backend: Python 3.14 + FastAPI
           |
-          +-- Validación y reglas de negocio
-          +-- Motor de recomendaciones
-          +-- Adaptador de metadatos --> Proveedor de series
-          +-- Adaptador conversacional --> Proveedor de IA
+          +-- api              (HTTP y validación de contratos)
+          +-- services         (casos de uso y puertos)
+          +-- recommendations  (reglas de negocio, dominio puro)
+          +-- integrations     --> TMDB API
+                               --> API de Claude (Anthropic)
 ```
 
-El backend no conservará sesiones conversacionales ni utilizará una base de datos propia. La interfaz será web adaptable;
+El backend no conserva sesiones conversacionales ni utiliza base de datos propia.
+
+### 4.2. Arquitectura del frontend: SPA modular por funcionalidades, en capas
+
+Cada funcionalidad (`chat`, `series`, `recommendations`) es un módulo vertical con sus propios componentes, hooks y tipos. Las capas dependen unas de otras solo hacia abajo:
+
+| Capa | Carpeta | Responsabilidad | Puede depender de |
+|---|---|---|---|
+| Páginas | `pages/`, `routes/` | Componer vistas y definir rutas | `features`, `components` |
+| Funcionalidades | `features/` | Módulos de chat, series y recomendaciones | `components`, `hooks`, `services`, `utils` |
+| Componentes compartidos | `components/` | Interfaz reutilizable sin lógica de negocio (estados de carga y error, botones) | `utils` |
+| Hooks | `hooks/` | Estado y lógica de React reutilizable | `services`, `utils` |
+| Servicios | `services/` | Única capa que habla con el exterior: cliente de la API (`fetch`) y almacenamiento local | `utils` |
+| Utilidades | `utils/` | Funciones puras | Ninguna |
+
+Reglas de la arquitectura:
+
+- Las funcionalidades no se importan entre sí; si necesitan compartir algo, se sube a `components`, `hooks` o `utils`.
+- Solo `services/` accede a `fetch` y a `localStorage`. Los componentes no los llaman directamente.
+- Los componentes de presentación reciben datos por props; los hooks y las páginas se encargan del estado y de coordinar.
+- Estado: `useState` para casos simples, `useReducer` para la conversación y Context solo para compartir datos entre vistas. Sin biblioteca global.
+- Cada solicitud usa `AbortController`. Al eliminar el historial se cancelan las solicitudes pendientes, de modo que una respuesta tardía no restaure la conversación (RF-11, CP-19).
+- Los tipos TypeScript reflejan los contratos del backend. El frontend no contiene el motor de recomendaciones (constitución §3.3).
+
+### 4.3. Arquitectura del backend: monolito modular en capas con puertos y adaptadores
+
+El backend aplica una arquitectura en capas con inversión de dependencias (puertos y adaptadores en versión ligera). Las reglas de negocio no conocen a FastAPI, a httpx ni a los proveedores.
+
+| Capa | Carpeta | Responsabilidad | Puede depender de |
+|---|---|---|---|
+| API | `api/` | Routers FastAPI: recibir HTTP, validar con Pydantic y traducir errores a respuestas. Sin lógica de negocio | `services`, `schemas` |
+| Esquemas | `schemas/` | Contratos de entrada y salida (modelos Pydantic) | Ninguna |
+| Servicios | `services/` | Casos de uso: orquesta el flujo de la sección 7. Define los puertos (`Protocol`) `SeriesProvider` y `ConversationalProvider` | `recommendations`, `schemas` |
+| Recomendaciones (dominio) | `recommendations/` | Reglas puras: rango temporal dinámico (RN-01, RN-04), fechas verificables, deduplicación, filtros y ordenamiento por afinidad. Sin red ni framework | `schemas` |
+| Integraciones | `integrations/` | Adaptadores que implementan los puertos: cliente TMDB (httpx) y cliente de Claude (SDK). Autenticación, normalización, tiempos de espera y errores | Puertos, `schemas` |
+| Núcleo | `core/` | Configuración por variables de entorno, reloj inyectable, errores comunes y registro sin datos personales | Ninguna |
+
+```text
+api  -->  services  -->  recommendations (dominio puro)
+              |
+              +--> puertos (SeriesProvider, ConversationalProvider)
+                          ^
+                          | implementan
+                    integrations (TMDB, Claude)
+```
+
+Reglas de la arquitectura:
+
+- `services` depende de los puertos, no de los adaptadores. FastAPI los ensambla mediante `Depends`, lo que permite sustituir proveedores reales por simulados en las pruebas.
+- El dominio es testeable sin red. El reloj se inyecta, por lo que el cambio de año de CP-10 se prueba sin bibliotecas adicionales.
+- La IA propone y el proveedor de metadatos verifica: ningún título llega al usuario sin comprobarse en TMDB (RN-13).
+- Cada solicitud es independiente y asíncrona de extremo a extremo. No se persisten mensajes ni respuestas.
+- FastAPI genera la documentación OpenAPI de los endpoints, que cubre el requisito de documentarlos (constitución §4).
+
+### 4.4. Componentes principales
 
 | Componente | Finalidad | Requisitos relacionados |
 |---|---|---|
@@ -72,47 +174,52 @@ El backend no conservará sesiones conversacionales ni utilizará una base de da
 
 ## 5. Estructura de carpetas
 
-Se propone simplificar la estructura inicial de la especificación sin perder la separación de responsabilidades. Las carpetas se crearán únicamente cuando sean necesarias.
+Se propone simplificar la estructura inicial de la especificación sin perder la separación de responsabilidades. El frontend y el backend viven en repositorios separados; las carpetas se crearán únicamente cuando sean necesarias.
 
 ```text
-miralune/
-├── CONSTITUTION.md
-├── PROJECT_SPEC.md
-├── PLAN.md
-├── TASKS.md
-├── README.md
-├── .gitignore
-├── docs/
-├── frontend/
-│   ├── src/
-│   │   ├── assets/
-│   │   ├── components/
-│   │   ├── pages/
-│   │   ├── features/
-│   │   │   ├── chat/
-│   │   │   ├── series/
-│   │   │   └── recommendations/
-│   │   ├── hooks/
-│   │   ├── services/
-│   │   ├── routes/
-│   │   ├── utils/
-│   │   └── tests/
-│   └── package.json
-└── backend/
-    ├── app/
-    │   ├── api/
-    │   ├── core/
-    │   ├── schemas/
-    │   ├── services/
-    │   ├── recommendations/
-    │   ├── integrations/
-    │   └── main.py
-    ├── tests/
-    ├── requirements.txt
-    └── .env.example
+MIRALUNE/   (repositorio del frontend, Luz Karime)
+├── CONSTITUTION.md, PROJECT_SPEC.md, PLAN.md, TASKS.md
+├── docs/api-contract.md
+└── frontend/
+    ├── .env.example, package.json, vite.config.ts
+    └── src/
+        ├── components/      (Carousel, ErrorMessage, Skeleton, StarfieldBackground, MoonLogo)
+        ├── config/          (efectos visuales)
+        ├── context/         (AmbientMoodContext)
+        ├── features/
+        │   ├── intro/            (SplashIntro)
+        │   ├── onboarding/       (TasteQuestionnaire)
+        │   ├── recommendations/  (tasteProfile)
+        │   └── series/           (tarjetas, ficha, búsqueda, filas, géneros)
+        ├── hooks/           (useAsync, useDebouncedValue, useRecommendations)
+        ├── pages/           (HomePage)
+        ├── services/        (seriesService, recommendationService, recommendationUtils,
+        │                     mockSeries, tasteProfileStorage)
+        ├── tests/
+        └── utils/
 ```
 
-Los esquemas representarán datos en memoria y contratos de intercambio, no tablas. No se requiere una capa de repositorios de base de datos. Esta simplificación deberá aprobarse como parte del plan.
+Carpetas previstas que aún no existen: `routes/`, `assets/` y `features/chat/`.
+
+El repositorio independiente `Bakcend-Miralune/` (Sebastian Morelo) tiene esta estructura:
+
+```text
+Bakcend-Miralune/
+├── app/
+│   ├── api/              (recommendations.py, catalog.py, exception_handlers.py)
+│   ├── core/             (clock, errors, settings)
+│   ├── integrations/     (tmdb_client, claude_client, prompts)
+│   ├── recommendations/  (dominio puro)
+│   ├── schemas/
+│   ├── services/         (ports.py, dependencies.py)
+│   └── main.py
+├── docs/                 (copia de los documentos y api-contract.md)
+├── scripts/              (smoke_tmdb.py, smoke_claude.py)
+├── tests/
+└── requirements.txt, pyproject.toml, .env.example
+```
+
+Los esquemas representarán datos en memoria y contratos de intercambio, no tablas. No se requiere una capa de repositorios de base de datos. Los puertos (`Protocol`) se ubican en `../Bakcend-Miralune/app/services/ports.py`. Esta simplificación deberá aprobarse como parte del plan.
 
 ## 6. Módulos y responsabilidades
 
@@ -129,7 +236,7 @@ Cada módulo tendrá una responsabilidad concreta. Los contratos son conceptuale
 | Información de series | Presentar resultados | Series verificadas | Mostrar tarjetas y consultar detalle | Carátulas originales y metadatos | RF-08, RF-09 |
 | Historial local | Conservar y eliminar chat | Mensajes y confirmación | Guardar, recuperar y limpiar contexto | Historial local actualizado | RF-10, RF-11 |
 
-### 3.1. Frontend
+### 6.1. Frontend
 
 - Presentar inicio, chat, filtros, tarjetas, detalle e información de privacidad.
 - Administrar mensajes, preferencias, estados de carga y errores mediante hooks de React.
@@ -138,7 +245,7 @@ Cada módulo tendrá una responsabilidad concreta. Los contratos son conceptuale
 - Guardar y eliminar el historial local; conservar el contexto al navegar al detalle.
 - Evitar que respuestas tardías restauren conversaciones eliminadas.
 
-### 3.2. Backend
+### 6.2. Backend
 
 - Validar solicitudes, formatos, longitudes y rangos.
 - Coordinar las integraciones y aplicar las reglas de negocio.
@@ -147,15 +254,15 @@ Cada módulo tendrá una responsabilidad concreta. Los contratos son conceptuale
 - Proteger credenciales y controlar tiempos de espera y errores externos.
 - Procesar cada solicitud de manera independiente, sin persistir conversaciones.
 
-### 3.3. Motor de recomendaciones
+### 6.3. Motor de recomendaciones
 
-Se propone una estrategia inicial basada en contenido: comparar géneros, fechas, sinopsis y temáticas disponibles con las preferencias expresadas. Los filtros explícitos serán obligatorios; las preferencias flexibles servirán para ordenar candidatos. No se requiere entrenar un modelo propio.
+Se usará una estrategia inicial basada en contenido: comparar géneros, fechas, sinopsis y temáticas disponibles con las preferencias expresadas. Los filtros explícitos serán obligatorios; las preferencias flexibles servirán para ordenar candidatos. No se requiere entrenar un modelo propio.
 
-### 3.4. Adaptador conversacional
+### 6.4. Adaptador conversacional
 
 Interpretará lenguaje natural y solicitará aclaraciones cuando existan contradicciones. El modelo de IA no será la fuente de verdad de los títulos: toda serie sugerida deberá verificarse mediante el proveedor de metadatos antes de presentarse. Las explicaciones se limitarán a atributos comprobados.
 
-### 3.5. Integraciones externas
+### 6.5. Integraciones externas
 
 Cada proveedor tendrá un adaptador sencillo para encapsular sus consultas, autenticación, normalización y errores. La lógica de negocio no dependerá directamente del formato particular de un proveedor.
 
@@ -190,16 +297,23 @@ Si no existen coincidencias, se informa y se permite ajustar criterios opcionale
 
 **Validaciones:** tipos, longitudes, identificadores, fechas originales, rango dinámico, origen de datos y campos opcionales. No se inventarán valores faltantes.
 
-Se propone REST con JSON. Los siguientes contratos son conceptuales, no código implementado.
+REST con JSON. Los contratos están implementados en el backend (rama `develop`) y documentados en `docs/api-contract.md`.
 
-| Método y ruta propuesta | Entrada | Resultado |
+| Método y ruta | Entrada | Resultado |
 |---|---|---|
 | POST /api/recommendations | Mensaje, preferencias y contexto limitado | Respuesta conversacional, aclaración o recomendaciones verificadas |
 | GET /api/series/{source}/{id} | Proveedor e identificador | Detalle validado o error controlado |
+| GET /api/genres | Ninguna | Géneros con identificador del proveedor (ampliación) |
+| GET /api/series/search | Texto, año y límite opcionales | Series elegibles que coinciden (ampliación) |
+| GET /api/series/popular | Género y límite opcionales | Series populares elegibles (ampliación) |
+| GET /api/series/{source}/{id}/watch-providers | Serie y región | Plataformas de esa región (ampliación, RN-17 y RN-19) |
+| GET /api/watch-regions | Ninguna | Países disponibles (ampliación) |
 
-Las entidades Serie, Preferencias, Mensaje, Recomendación y Conversación local conservarán los atributos de la sección 11 de PROJECT_SPEC.md. Se utilizará camelCase en JSON y snake_case internamente en Python. Los campos opcionales ausentes no se inventarán.
+Las siete rutas están implementadas; las cinco últimas son ampliaciones pendientes de aprobación (PROJECT_SPEC.md, RF-14 a RF-17).
 
-Los límites de mensajes, contexto y cantidad de resultados se acordarán antes de implementar. Los errores tendrán un código y un mensaje comprensible; se propone utilizar estados HTTP coherentes con la naturaleza del fallo.
+Las entidades Serie, Preferencias, Mensaje, Recomendación y Conversación local conservarán los atributos de la sección «Entidades de datos» de PROJECT_SPEC.md. Se utilizará camelCase en JSON y snake_case internamente en Python. Los campos opcionales ausentes no se inventarán.
+
+Límites vigentes en el código, pendientes de aprobación: mensaje de 500 caracteres, contexto de 10 mensajes, descripción de 300, 10 géneros y 8 recomendaciones por respuesta. Los errores tendrán un código y un mensaje comprensible; se propone utilizar estados HTTP coherentes con la naturaleza del fallo.
 
 Se propone useState para estados sencillos y useReducer para la conversación si su complejidad lo requiere. Context se utilizará solo cuando sea necesario compartir información entre vistas.
 
@@ -242,7 +356,7 @@ Se diseñará una interfaz responsive con navegación por teclado, foco visible 
 - **Actividades:** ejecutar pruebas funcionales, integración, seguridad, rendimiento y accesibilidad; corregir fallos y actualizar README y atribuciones.
 - **Entregable:** aplicación ejecutable con evidencias de pruebas y revisión del equipo.
 
-Las tareas concretas y sus responsables se definirán en TASKS.md.
+TASKS.md divide la validación y entrega en dos fases: Pruebas (fase 4) y Documentación y entrega (fase 5). Las tareas concretas y sus responsables se definen allí.
 
 ## 11. Estrategia de pruebas
 
@@ -269,7 +383,7 @@ Se utilizarán datos controlados y adaptadores simulados para evitar depender de
 - Recuperar el historial en el mismo navegador y eliminarlo sin que reaparezca tras recargar o recibir una respuesta tardía.
 - Controlar fallos externos, ausencia de resultados y almacenamiento bloqueado.
 
-Cada prueba registrará ID, requisito, datos de entrada, resultado esperado, resultado obtenido y estado. Los 31 casos CP-01 a CP-31 y los criterios CA-01 a CA-18 de PROJECT_SPEC.md serán la referencia de verificación; los condicionados a decisiones pendientes se ajustarán tras su aprobación. Ninguna prueba se considera ejecutada en esta etapa.
+Cada prueba registrará ID, requisito, datos de entrada, resultado esperado, resultado obtenido y estado. Los 31 casos CP-01 a CP-31 y los criterios CA-01 a CA-18 de PROJECT_SPEC.md serán la referencia de verificación; los condicionados a decisiones pendientes se ajustarán tras su aprobación. Las pruebas automatizadas existentes y sus resultados al 2026-12-02 están en TASKS.md §9 y §10; la matriz formal de CP y CA sigue pendiente (T30).
 
 | Requisito | Prueba | Evidencia prevista |
 |---|---|---|
@@ -300,17 +414,17 @@ Los objetivos propuestos de la especificación son carga inicial en 3 segundos, 
 | Pérdida de almacenamiento del navegador | Medio | Informar limitación y continuar en memoria cuando sea posible |
 | Complejidad técnica innecesaria | Medio | Mantener un backend modular único y dependencias mínimas |
 | Diferencia entre web móvil y app nativa | Alto | Confirmar alcance antes de implementar |
-| PostgreSQL propuesto en la constitución | Medio | Actualizar la propuesta para reflejar que no se requiere base de datos propia |
+| Inconsistencias entre documentos | Medio | Revisión cruzada de constitución, especificación, plan y tareas en T01 |
 
-Antes de iniciar, confirmar TypeScript, FastAPI, proveedor de series, modelo de IA, estrategia basada en contenido, almacenamiento local, límites de contexto, objetivos de rendimiento, control de versiones, ausencia de cuentas, alcance móvil y RN-05 sobre estrenos futuros dentro del año actual. La selección de proveedores depende de comprobar sus condiciones reales; este plan no afirma haberlas verificado.
+Antes de iniciar, aprobar la matriz de tecnologías de la sección 3 (incluido TMDB y el modelo `claude-haiku-5-5`, sujetos a verificar sus condiciones en T02), estrategia basada en contenido, almacenamiento local, límites de contexto, objetivos de rendimiento, control de versiones, ausencia de cuentas, alcance móvil y RN-05 sobre estrenos futuros dentro del año actual. La selección de proveedores depende de comprobar sus condiciones reales; este plan no afirma haberlas verificado.
 
 ## 14. Control de versiones
 
-**Repositorio:** Miralune (nombre propuesto; URL pendiente).
+**Repositorios:** [MIRALUNE](https://github.com/Sebastian787-max/MIRALUNE) (frontend) y [Bakcend-Miralune](https://github.com/Sebastian787-max/Bakcend-Miralune) (backend).
 
-**Rama principal:** main (propuesta).
+**Ramas:** `main` (estable) y rama de integración `Develop` (frontend) o `develop` (backend); el trabajo entra por Pull Request.
 
-**Estrategia de trabajo:** colaborativa, Luz Karime y Sebastian Morelo.
+**Estrategia de trabajo:** colaborativa, Luz Karime (frontend) y Sebastian Morelo (backend).
 
 ### Convenciones
 
@@ -325,7 +439,7 @@ Antes de iniciar, confirmar TypeScript, FastAPI, proveedor de series, modelo de 
 
 ## 15. Criterios para iniciar la implementación
 
-- [ ] La constitución está aprobada y refleja la ausencia de base de datos propia.
+- [ ] La constitución está aprobada y refleja la ausencia de base de datos propia (ya incorporada en el borrador).
 - [ ] Los requisitos están claros y la especificación está aprobada.
 - [ ] Se resolvieron las ambigüedades importantes, incluyendo alcance móvil y autenticación.
 - [ ] La arquitectura está definida y aprobada.
@@ -337,22 +451,26 @@ Antes de iniciar, confirmar TypeScript, FastAPI, proveedor de series, modelo de 
 
 ## 16. Decisiones técnicas
 
-Todas las decisiones de esta tabla son propuestas de planificación, salvo las tecnologías ya definidas en los documentos de referencia.
+Las tecnologías marcadas como «Seleccionadas» las eligió el equipo el 2026-11-30 y quedan pendientes de la aprobación formal de T03. Las marcadas como «Propuesta» siguen sin confirmar.
 
 | Fecha | Decisión | Justificación | Responsable |
 |---|---|---|---|
 | 2026-11-25 | React + Vite y Python (Definidas) | Tecnologías establecidas en la constitución | Equipo: Luz Karime y Sebastian Morelo |
-| 2026-11-25 | Cliente-servidor monolítico modular (Propuesta) | Simplicidad y separación de responsabilidades | Equipo: Luz Karime y Sebastian Morelo |
-| 2026-11-25 | TypeScript y FastAPI (Propuesta) | Tipado y validación de contratos | Equipo: Luz Karime y Sebastian Morelo |
-| 2026-11-25 | REST y JSON (Propuesta) | Comunicación sencilla entre aplicaciones | Equipo: Luz Karime y Sebastian Morelo |
-| 2026-11-25 | TMDB API (Propuesta) | Fuente candidata de metadatos y carátulas | Equipo: Luz Karime y Sebastian Morelo |
-| 2026-11-25 | Recomendaciones basadas en contenido (Propuesta) | Evita entrenamiento propio y almacenamiento de perfiles | Equipo: Luz Karime y Sebastian Morelo |
-| 2026-11-25 | Modelo de IA desacoplado (Propuesta; proveedor pendiente) | Permite seleccionar un proveedor sin modificar reglas de negocio | Equipo: Luz Karime y Sebastian Morelo |
-| 2026-11-25 | Sin base de datos propia (Alcance especificado; ajuste constitucional pendiente) | Consultas externas y conversaciones locales según especificación | Equipo: Luz Karime y Sebastian Morelo |
-| 2026-11-25 | localStorage (Propuesta) | Persistencia local sencilla | Equipo: Luz Karime y Sebastian Morelo |
-| 2026-11-25 | Web responsive (Propuesta) | Una interfaz para computador y móvil | Equipo: Luz Karime y Sebastian Morelo |
-| 2026-11-25 | Pytest y Vitest (Propuesta) | Verificación reproducible | Equipo: Luz Karime y Sebastian Morelo |
-| 2026-11-25 | Git y GitHub (Propuesta) | Colaboración y trazabilidad | Equipo: Luz Karime y Sebastian Morelo |
+| 2026-11-30 | Cliente-servidor: SPA por funcionalidades en capas + backend monolítico modular con puertos y adaptadores (Seleccionada) | Simplicidad y separación de responsabilidades | Equipo: Luz Karime y Sebastian Morelo |
+| 2026-11-30 | TypeScript 6.0 y FastAPI 0.162 sobre Python 3.14 (Seleccionadas) | Tipado y validación de contratos | Equipo: Luz Karime y Sebastian Morelo |
+| 2026-11-30 | REST y JSON (Seleccionada) | Comunicación sencilla entre aplicaciones | Equipo: Luz Karime y Sebastian Morelo |
+| 2026-11-30 | TMDB API v3 (Seleccionada; condiciones por verificar en T02) | Fuente de metadatos y carátulas | Equipo: Luz Karime y Sebastian Morelo |
+| 2026-11-30 | Recomendaciones basadas en contenido (Seleccionada) | Evita entrenamiento propio y almacenamiento de perfiles | Equipo: Luz Karime y Sebastian Morelo |
+| 2026-11-30 | API de Claude (Anthropic), modelo `claude-haiku-5-5`, detrás de un puerto (Seleccionada; costos y retención por verificar en T02) | Permite cambiar de proveedor sin modificar reglas de negocio | Equipo: Luz Karime y Sebastian Morelo |
+| 2026-11-25 | Sin base de datos propia (Alcance especificado; reflejado en la constitución, pendiente de aprobación) | Consultas externas y conversaciones locales según especificación | Equipo: Luz Karime y Sebastian Morelo |
+| 2026-11-30 | localStorage (Seleccionada) | Persistencia local sencilla | Equipo: Luz Karime y Sebastian Morelo |
+| 2026-11-30 | Web responsive (Propuesta) | Una interfaz para computador y móvil | Equipo: Luz Karime y Sebastian Morelo |
+| 2026-11-30 | Pytest, respx, Vitest y Testing Library (Seleccionadas) | Verificación reproducible | Equipo: Luz Karime y Sebastian Morelo |
+| 2026-11-25 | Git y GitHub (En uso; pendiente de aprobación formal) | Colaboración y trazabilidad | Equipo: Luz Karime y Sebastian Morelo |
+| 2026-12-02 | Dos repositorios independientes: MIRALUNE y Bakcend-Miralune (Aplicada) | Responsabilidades separadas por integrante | Equipo: Luz Karime y Sebastian Morelo |
+| 2026-12-02 | Ampliaciones RF-14 a RF-17: catálogo, búsqueda, series parecidas, plataformas por país y perfil de gustos (Implementadas; pendientes de aprobación) | Mejoran el descubrimiento de series | Luz Karime (frontend) y Sebastian Morelo (backend) |
+| 2026-12-02 | Datos simulados con `VITE_USE_MOCK_API` para desarrollar el frontend sin backend (Implementada) | Desarrollo independiente; se muestra un aviso de modo demostración | Luz Karime |
+| 2026-12-02 | Orden de series parecidas, prioridad de anime y búsqueda por sinopsis en el frontend (Desviación temporal) | Ver D-01 en §18 | Luz Karime |
 
 
 ## 17. Resultado esperado
@@ -363,6 +481,29 @@ La implementación deberá proteger las credenciales, validar datos externos, mo
 
 El resultado técnico deberá poder instalarse y ejecutarse siguiendo README.md, mantener documentación actualizada y contar con evidencias de pruebas y revisión del equipo.
 
+## 18. Estado de implementación y desviaciones (2026-12-02)
+
+La implementación avanzó antes de la aprobación formal de T01 a T03. Esta sección registra el estado real; el detalle por tarea está en TASKS.md.
+
+### 18.1. Estado real
+
+- **Backend (rama `develop`, Sebastian Morelo):** dominio de recomendaciones, adaptadores de TMDB y Claude, `POST /api/recommendations` y seis rutas de catálogo y detalle. Ruff sin errores y 107 pruebas automatizadas con proveedores simulados (6 dependen de variables de entorno; ver E-01 en TASKS.md).
+- **Frontend (rama `Develop`, Luz Karime):** vista de inicio con intro animada, cuestionario de gustos, carruseles de recomendadas y parecidas, buscador y ficha con plataformas por país. Lint, formato, compilación y 34 pruebas Vitest sin errores.
+- **No implementado:** interfaz de chat (T18), historial y eliminación (T21 y T22), navegación con React Router, página de privacidad y atribuciones (T26), y las verificaciones de rendimiento, accesibilidad y aceptación (T29 y T30).
+- **Modo de ejecución del frontend:** usa datos simulados salvo que `VITE_USE_MOCK_API` sea `false`; en modo simulado se muestra un aviso de demostración.
+
+### 18.2. Desviaciones registradas (pendientes de decisión del equipo)
+
+| ID | Desviación | Documento afectado | Decisión pendiente |
+|---|---|---|---|
+| D-01 | El orden de series parecidas, la prioridad de anime y la búsqueda por sinopsis residen en el frontend (`recommendationUtils.ts`, `tasteProfile.ts`) | Constitución §3.3; Plan §4.2 | Moverlos al backend o aprobar la excepción; mientras tanto es una solución temporal |
+| D-02 | El flujo de recomendación se orquesta en `api/recommendations.py`; `services/` solo tiene puertos y dependencias | Plan §4.3 | Extraer un servicio de casos de uso |
+| D-03 | Catálogo, plataformas por país, perfil de gustos, intro y efectos visuales no estaban en la especificación original | Constitución §5.5; Especificación | Aprobar RF-14 a RF-17 (añadidos como propuesta) o retirarlos |
+| D-04 | `@fontsource/poppins` no figuraba en la matriz de tecnologías | Constitución §2 | Aprobar la dependencia |
+| D-05 | React Router no está instalado y no existen `routes/`, `features/chat/` ni `assets/` | Plan §3.1 y §5 | Incorporarlos con T16 y T18 o ajustar el plan |
+| D-06 | Las pruebas de validación del backend dependen de `ANTHROPIC_API_KEY` | Constitución §7; Plan §11 | Sustituir los proveedores por simulados en las pruebas (E-01) |
+| D-07 | El `.env.example` del frontend activa `VITE_USE_MOCK_API=true` y `VITE_ENABLE_UNAPPROVED_ENDPOINTS=true` | Constitución §5.9 | Definir los valores por defecto y retirar la bandera al aprobar los endpoints |
+
 ---
 
-**Estado final:** Borrador. Pendiente de aprobación. No se ha generado código de implementación ni ejecutado pruebas.
+**Estado final:** Borrador. Pendiente de aprobación. Implementación en curso (estado en la sección 18 y en TASKS.md); las decisiones pendientes siguen sin aprobarse.
