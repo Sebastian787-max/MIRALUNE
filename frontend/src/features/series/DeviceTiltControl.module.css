@@ -1,0 +1,28 @@
+.control {
+  display: flex;
+  justify-content: center;
+  min-height: 1.8rem;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+}
+
+.control button {
+  padding: 0.25rem 0.7rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: rgb(24 16 62 / 0.7);
+  color: var(--color-lavender);
+  font: inherit;
+  cursor: pointer;
+}
+
+.control button:hover,
+.control button:focus-visible {
+  border-color: rgb(226 214 255 / 0.5);
+}
+
+@media (pointer: fine), (prefers-reduced-motion: reduce) {
+  .control {
+    display: none;
+  }
+}

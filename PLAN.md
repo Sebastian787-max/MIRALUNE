@@ -19,8 +19,8 @@ Definir una estrategia técnica sencilla para construir Miralune: una aplicació
 
 ## 2. Documentos de referencia
 
-- [CONSTITUTION.md](./CONSTITUTION.md) — versión 1.0.1, borrador.
-- [PROJECT_SPEC.md](./PROJECT_SPEC.md) — versión 1.1.0, borrador.
+- [CONSTITUTION.md](./CONSTITUTION.md) — versión 1.0.0, borrador.
+- [PROJECT_SPEC.md](./PROJECT_SPEC.md) — versión 1.0.0, borrador.
 - Decisiones de clarificación: no se dispone de un registro aprobado; las decisiones pendientes se enumeran en la sección 13.
 
 ## 3. Tecnologías y dependencias

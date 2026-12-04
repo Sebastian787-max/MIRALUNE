@@ -1,0 +1,366 @@
+/*
+ * Línea de tiempo de la intro (segundos):
+ * 0.2–3.4 vuelo curvo con estela · 3.4–4.8 anticipación, salto, crecimiento y rebote
+ * 4.4 onda expansiva · 4.8–5.6 brillo del play, destello y anillos
+ * 5.6–6.5 la luna sube a su posición de logo · 6.2–7.6 letras · 7.8 subtítulo · 9.4 salida
+ */
+
+.intro {
+  --moon-size: clamp(84px, 20vmin, 170px);
+  --dock-y: -17vmin;
+
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  background: transparent;
+  color: var(--color-text);
+  font-family: var(--font-sans);
+}
+
+.leaving {
+  pointer-events: none;
+  animation: intro-exit 700ms ease forwards;
+}
+
+/* ---------- Escenario: todo parte del centro de la pantalla ---------- */
+
+.stage {
+  position: absolute;
+  inset: 0;
+}
+
+.dock {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+}
+
+.dock {
+  width: var(--moon-size);
+  height: var(--moon-size);
+  margin: calc(var(--moon-size) / -2) 0 0 calc(var(--moon-size) / -2);
+  animation: dock 900ms cubic-bezier(0.16, 1, 0.3, 1) 5.6s both;
+}
+
+.flight {
+  width: 100%;
+  height: 100%;
+  animation: flight 3.2s linear 0.2s both;
+}
+
+.ship {
+  width: 100%;
+  height: 100%;
+  animation: jump 1.4s cubic-bezier(0.16, 1, 0.3, 1) var(--release-at) both;
+}
+
+.stretch {
+  width: 100%;
+  height: 100%;
+  transform-origin: center;
+  animation: speed-stretch 3.2s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+}
+
+.moon {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 10px rgb(118 84 238 / 0.7))
+    drop-shadow(0 0 28px rgb(226 214 255 / 0.25));
+  animation:
+    moon-crouch 700ms cubic-bezier(0.22, 1, 0.36, 1)
+      calc(var(--release-at) - 700ms) both,
+    moon-charge var(--charge-duration) ease-in-out var(--charge-start) both;
+}
+
+.play {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: play-charge var(--charge-duration) ease-in-out var(--charge-start)
+    both;
+}
+
+:global(html[data-landing-shake='true']) .intro:not(.leaving) {
+  transform: translate3d(
+    var(--intro-shake-x, 0px),
+    var(--intro-shake-y, 0px),
+    0
+  );
+}
+
+/* ---------- Texto ---------- */
+
+.text {
+  position: absolute;
+  top: calc(50% + var(--dock-y) + var(--moon-size) * 0.8);
+  left: 50%;
+  width: min(92vw, 42rem);
+  translate: -50% 0;
+  text-align: center;
+}
+
+.welcome,
+.brand,
+.subtitle {
+  margin: 0;
+}
+
+.welcome {
+  font-size: clamp(0.9rem, 3.2vw, 1.3rem);
+  font-weight: 600;
+  letter-spacing: 0.35em;
+  color: var(--color-lavender);
+}
+
+.brand {
+  font-size: clamp(2.6rem, 11vw, 5.5rem);
+  font-weight: 700;
+  line-height: 1.1;
+  color: #fff;
+}
+
+.letter {
+  display: inline-block;
+  animation: letter-in 450ms cubic-bezier(0.2, 0.8, 0.3, 1.3) both;
+}
+
+/* Cada letra de «Lune» toma su tramo del degradado para que se vea continuo. */
+.lune {
+  background: linear-gradient(90deg, #e2d6ff, #7654ee);
+  background-size: 2.6em 100%;
+  background-position: calc(var(--i) * -0.62em) 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.subtitle {
+  margin-top: var(--space-sm);
+  font-size: clamp(0.95rem, 3.4vw, 1.2rem);
+  color: var(--color-text-muted);
+  animation: fade-up 600ms ease 7.8s both;
+}
+
+.skip {
+  position: absolute;
+  top: max(1rem, env(safe-area-inset-top));
+  right: max(1rem, env(safe-area-inset-right));
+  z-index: 1;
+  padding: 0.5rem 1.25rem;
+  border: 1px solid rgb(226 214 255 / 0.35);
+  border-radius: var(--radius-pill);
+  background: rgb(9 7 30 / 0.6);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+}
+
+.skip:hover {
+  box-shadow: var(--glow-soft);
+}
+
+/* ---------- Movimiento reducido: solo logo y título, sin animaciones ---------- */
+
+.reduced .flight,
+.reduced .stretch,
+.reduced .ship,
+.reduced .moon,
+.reduced .play,
+.reduced .letter,
+.reduced .subtitle {
+  animation: none;
+}
+
+.reduced .play {
+  filter: drop-shadow(0 0 5px rgb(226 214 255 / 0.5));
+}
+
+.reduced .dock {
+  animation: none;
+  transform: translateY(var(--dock-y)) scale(1.35);
+}
+
+.reduced.leaving {
+  animation-name: intro-fade;
+}
+
+/* ---------- Keyframes ---------- */
+
+/* Espiral generada con r = 1.3·(1 − s) y θ = π − 0.45 + 1.75π·s (s con ease-out). */
+@keyframes flight {
+  0% {
+    transform: translate(-60.9vw, 20.4vh) scale(0.5) rotate(-20deg);
+  }
+  5% {
+    transform: translate(-62.3vw, 0.7vh) scale(0.54) rotate(-30deg);
+  }
+  10% {
+    transform: translate(-52.5vw, -15.5vh) scale(0.58) rotate(-20deg);
+  }
+  15% {
+    transform: translate(-36vw, -26.1vh) scale(0.61) rotate(-8deg);
+  }
+  20% {
+    transform: translate(-17.1vw, -30.5vh) scale(0.65) rotate(4deg);
+  }
+  25% {
+    transform: translate(0.3vw, -29.5vh) scale(0.68) rotate(14deg);
+  }
+  30% {
+    transform: translate(13.8vw, -24.7vh) scale(0.72) rotate(22deg);
+  }
+  35% {
+    transform: translate(22.3vw, -17.7vh) scale(0.75) rotate(26deg);
+  }
+  40% {
+    transform: translate(25.9vw, -10.3vh) scale(0.78) rotate(24deg);
+  }
+  45% {
+    transform: translate(25.4vw, -3.7vh) scale(0.81) rotate(18deg);
+  }
+  50% {
+    transform: translate(22.2vw, 1.4vh) scale(0.84) rotate(12deg);
+  }
+  55% {
+    transform: translate(17.5vw, 4.8vh) scale(0.86) rotate(6deg);
+  }
+  60% {
+    transform: translate(12.5vw, 6.4vh) scale(0.88) rotate(2deg);
+  }
+  70% {
+    transform: translate(4.4vw, 6.1vh) scale(0.93) rotate(-2deg);
+  }
+  80% {
+    transform: translate(0.4vw, 3.6vh) scale(0.96) rotate(-2deg);
+  }
+  90% {
+    transform: translate(-0.3vw, 1.2vh) scale(0.99) rotate(-1deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes speed-stretch {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  18% {
+    transform: scale(1.04, 0.98);
+  }
+  38% {
+    transform: scale(1.06, 0.97);
+  }
+  62% {
+    transform: scale(1.05, 0.98);
+  }
+  82% {
+    transform: scale(1.02, 0.99);
+  }
+}
+
+/* La secuencia de salto conserva su recorrido con deformación moderada. */
+@keyframes jump {
+  0% {
+    transform: none;
+  }
+  15% {
+    transform: translateY(3vmin) scale(1.08, 0.94);
+  }
+  40% {
+    transform: translateY(-14vmin) scale(2.25, 2.4);
+  }
+  62% {
+    transform: translateY(-4vmin) scale(2.6);
+  }
+  75% {
+    transform: translateY(2vmin) scale(2.7, 2.5);
+  }
+  88% {
+    transform: translateY(-1vmin) scale(2.5, 2.62);
+  }
+  100% {
+    transform: scale(2.6);
+  }
+}
+
+@keyframes moon-crouch {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  72% {
+    transform: scale(1.035, 0.965);
+  }
+}
+
+@keyframes moon-charge {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 10px rgb(118 84 238 / 0.7))
+      drop-shadow(0 0 28px rgb(226 214 255 / 0.25));
+  }
+  20%,
+  76% {
+    filter: brightness(1.18) drop-shadow(0 0 18px rgb(226 214 255 / 0.9))
+      drop-shadow(0 0 38px rgb(118 84 238 / 0.62));
+  }
+}
+
+@keyframes play-charge {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 0 rgb(255 255 255 / 0));
+    transform: scale(1);
+  }
+  20%,
+  76% {
+    filter: drop-shadow(0 0 5px rgb(255 255 255 / 0.9));
+    transform: scale(1.08);
+  }
+}
+
+/* La luna, ya crecida (×2.6), sube y se reduce hasta su posición de logo. */
+@keyframes dock {
+  to {
+    transform: translateY(var(--dock-y)) scale(0.52);
+  }
+}
+
+@keyframes letter-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.6em) scale(0.8);
+    filter: blur(4px);
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes intro-exit {
+  to {
+    opacity: 0;
+    transform: translateY(-4vh) scale(1.02);
+  }
+}
+
+@keyframes intro-fade {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :global(html[data-landing-shake='true']) .intro:not(.leaving) {
+    transform: none;
+  }
+}

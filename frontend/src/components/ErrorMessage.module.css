@@ -1,0 +1,30 @@
+.error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-md);
+  border: 1px solid rgb(255 138 160 / 0.35);
+  border-radius: var(--radius-md);
+  background: rgb(255 138 160 / 0.08);
+}
+
+.text {
+  flex: 1 1 16rem;
+  margin: 0;
+  color: var(--color-danger);
+}
+
+.retry {
+  padding: 0.4rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-night-800);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.retry:hover {
+  box-shadow: var(--glow-soft);
+}
