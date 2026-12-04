@@ -7,7 +7,7 @@
 | Proyecto | Miralune |
 | Versión | 1.0.0 |
 | Responsables | Luz Karime - Sebastian Morelo |
-| Fecha | 2026-11-25 |
+| Fecha | 2026-11-25 (actualizado 2026-12-02) |
 | Metodología | Spec-Driven Development (SDD) |
 | Estado | Borrador |
 
@@ -85,7 +85,7 @@ El proyecto NO debe:
 
 ## 9. Control de versiones
 
-Herramientas propuestas: Git y GitHub (repositorio pendiente de creación).
+Herramientas: Git y GitHub. Repositorios: `MIRALUNE` (frontend, Luz Karime) y `Bakcend-Miralune` (backend, Sebastian Morelo), cada uno con `main` y una rama de integración (`Develop` en el frontend, `develop` en el backend).
 
 - **Ramas:** `main` (estable), `develop` (integración), y `feature/`, `fix/`, `hotfix/`, `docs/`, `refactor/` según la tarea. No se modifica `main` sin revisión y aprobación.
 - **Commits:** Conventional Commits, `tipo(alcance): descripción`, con tipos `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`, `perf`, `build` y `ci`. Ejemplo: `fix(series): corregir validación del año de estreno`.
@@ -101,6 +101,7 @@ Versionamiento `MAJOR.MINOR.PATCH`: MAJOR por cambios en principios o decisiones
 |---|---|---|---|
 | 2026-11-25 | 1.0.0 | Creación inicial; sin base de datos propia | Pendiente |
 | 2026-11-30 | 1.0.0 (borrador) | §2: tecnologías seleccionadas (TypeScript, FastAPI); convención de extensiones de TypeScript | Pendiente |
+| 2026-11-30 | 1.0.0 (borrador) | §9: repositorios creados y responsables por repositorio (corrección de redacción) | Pendiente |
 
 ## 11. Checklist de aprobación
 

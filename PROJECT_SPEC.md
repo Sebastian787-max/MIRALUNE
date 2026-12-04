@@ -7,7 +7,7 @@
 | Proyecto | Miralune |
 | Versión | 1.0.0 |
 | Responsables | Luz Karime - Sebastian Morelo |
-| Fecha | 2026-11-25 |
+| Fecha | 2026-11-25 (actualizado 2026-12-02) |
 | Metodología | Spec-Driven Development (SDD) |
 | Estado | Borrador |
 
@@ -28,7 +28,7 @@ Miralune es una aplicación web que recomienda series estrenadas desde 2017 hast
 
 ## 2. Alcance
 
-**Incluido:** acceso sin registro (propuesta para la primera versión); chatbot; filtros de género y año más texto libre; consulta y validación de datos externos y del rango temporal; tarjetas con título, año, géneros, sinopsis, carátula original y motivo de la recomendación; detalle de serie; historial local con eliminación; estados de carga, error y sin resultados; interfaz adaptable a computador, tableta y teléfono.
+**Incluido:** acceso sin registro (propuesta para la primera versión); chatbot; filtros de género y año más texto libre; consulta y validación de datos externos y del rango temporal; tarjetas con título, año, géneros, sinopsis, carátula original y motivo de la recomendación; detalle de serie; historial local con eliminación; estados de carga, error y sin resultados; interfaz adaptable a computador, tableta y teléfono. **Ampliaciones implementadas, pendientes de aprobación (RF-14 a RF-17):** exploración del catálogo con búsqueda por título, sinopsis y géneros, series parecidas, plataformas donde ver una serie por país y cuestionario de gustos local.
 
 **Excluido:** películas u otros contenidos que no sean series; reproducción, descarga o alojamiento de episodios; suscripciones y pagos; registro, autenticación y perfiles (primera versión); base de datos propia o almacenamiento centralizado de conversaciones; sincronización entre dispositivos; funciones sociales y calificaciones propias; carátulas generadas artificialmente; aplicación móvil nativa (hasta que se apruebe).
 
@@ -49,6 +49,10 @@ Miralune es una aplicación web que recomienda series estrenadas desde 2017 hast
 | RF-11 | Eliminación | Eliminar el chat tras confirmación. | Historial y contexto activo eliminados. |
 | RF-12 | Refinamiento | Ajustar recomendaciones con nuevos mensajes o filtros. | Resultados acordes con los criterios vigentes. |
 | RF-13 | Errores | Informar fallos de validación, conexión, proveedores o falta de resultados. | Mensaje claro y reintento cuando corresponda. |
+| RF-14 | Exploración y búsqueda (propuesto) | Explorar series en carruseles y buscarlas por título, sinopsis o géneros, sin distinguir mayúsculas ni tildes. | Series verificadas coincidentes o aviso de sin resultados. |
+| RF-15 | Series parecidas (propuesto) | Mostrar series parecidas a la consultada y recomendadas según los gustos elegidos. | Al menos 6 series distintas cuando existan, sin repetir la consultada. |
+| RF-16 | Dónde verla (propuesto) | Consultar en qué plataformas de streaming está una serie según el país elegido. | Plataformas del proveedor para esa región o aviso de que no hay datos. |
+| RF-17 | Perfil de gustos local (propuesto) | Responder un cuestionario opcional de gustos, guardarlo en el navegador y poder rehacerlo. | Preferencias de género y época para ordenar recomendaciones, sin cuenta ni datos personales. |
 
 ## 4. Requisitos no funcionales
 
@@ -86,7 +90,7 @@ Versiones y dependencias completas: PLAN.md §3.
 
 No se requiere PostgreSQL ni otra base de datos centralizada; incorporarla exigirá aprobación y actualizar los documentos. Antes de usar un proveedor se verifican licencias, atribuciones, términos y retención de datos.
 
-**Arquitectura:** cliente-servidor. El frontend es una SPA React organizada por funcionalidades y capas; el backend es un monolito modular en capas con puertos y adaptadores (API, servicios, dominio de recomendaciones e integraciones). Se eligió porque separa la interfaz de la lógica, centraliza las consultas externas, protege credenciales y es sencilla para un equipo pequeño. Flujo: Usuario → Frontend → Backend → Proveedores externos → Validación y recomendaciones → Frontend. El historial permanece en el navegador y solo se envía el contexto necesario. La estructura de carpetas y los detalles técnicos están en PLAN.md.
+**Arquitectura:** cliente-servidor. El frontend es una SPA React organizada por funcionalidades y capas; el backend es un monolito modular en capas con puertos y adaptadores (API, servicios, dominio de recomendaciones e integraciones). Se eligió porque separa la interfaz de la lógica, centraliza las consultas externas, protege credenciales y es sencilla para un equipo pequeño. Flujo: Usuario → Frontend → Backend → Proveedores externos → Validación y recomendaciones → Frontend. El historial permanece en el navegador y solo se envía el contexto necesario. La estructura de carpetas y los detalles técnicos están en PLAN.md. El frontend (repositorio MIRALUNE, Luz Karime) y el backend (repositorio Bakcend-Miralune, Sebastian Morelo) son repositorios independientes.
 
 | Módulo | Responsabilidad |
 |---|---|
@@ -97,6 +101,7 @@ No se requiere PostgreSQL ni otra base de datos centralizada; incorporarla exigi
 | Recomendaciones | Filtrar fechas, aplicar preferencias, eliminar duplicados y ordenar. |
 | Información de series | Tarjetas, carátulas originales, sinopsis y detalle. |
 | Historial local | Guardar, recuperar y eliminar historial y contexto. |
+| Catálogo y descubrimiento | Explorar y buscar series, series parecidas, plataformas por país y perfil de gustos local (ampliación, RF-14 a RF-17). |
 
 ## 6. Entidades de datos
 
@@ -109,6 +114,8 @@ Son modelos lógicos de intercambio y estado, no tablas. JSON usa camelCase; Pyt
 | Mensaje | id, role (user o assistant), content, createdAt, recommendations (opc.) |
 | Recomendación | series (Serie verificada), reason (explicación fundamentada) |
 | Conversación local | id, messages, preferences, updatedAt, schemaVersion |
+| Disponibilidad | region, providers (name, logoUrl opc.), link (opc.); datos del proveedor para una región |
+| Perfil de gustos local | genres, era, length, pace, tone, seedSeries, skipped; solo en localStorage |
 
 ## 7. Estado, interfaz y flujo
 
@@ -128,6 +135,7 @@ Son modelos lógicos de intercambio y estado, no tablas. JSON usa camelCase; Pyt
 - Dura hasta que el usuario elimine el historial, borre los datos del sitio o el navegador lo retire. Cada navegador, perfil y origen es independiente; no hay sincronización.
 - La eliminación requiere confirmación y borra historial y contexto activo; una respuesta pendiente no puede restaurarlo.
 - No se guardan credenciales, tokens privados ni datos personales innecesarios. Si el almacenamiento falla, se continúa en memoria y se informa.
+- Estado implementado hoy: solo el perfil de gustos (`miralune:tasteProfile`) se guarda en localStorage y el estado de la intro y del permiso de inclinación en sessionStorage; el historial de chat está pendiente (T21 y T22).
 - El backend no persiste mensajes ni los incluye en registros técnicos.
 - Los proveedores externos pueden retener información según sus condiciones, que deben verificarse y comunicarse; borrar el historial local no las elimina.
 
@@ -152,6 +160,8 @@ Son modelos lógicos de intercambio y estado, no tablas. JSON usa camelCase; Pyt
 | RN-15 | El historial es independiente por navegador, perfil y origen; su eliminación local debe ser efectiva. |
 | RN-16 | Indicar la ausencia de datos opcionales sin generar valores ficticios. |
 | RN-17 | No afirmar disponibilidad en plataformas de streaming sin fuente verificable y contexto regional. |
+| RN-18 | (Propuesta) Las series parecidas y recomendadas no repiten series ni incluyen la consultada, y se completan hasta 6 distintas relajando criterios en orden: mismos géneros, algún género común, mismo tipo o época y populares del género principal. Si el gusto dominante es anime (Animación con título original japonés o referencia a anime o manga), se prioriza anime. |
+| RN-19 | (Propuesta) La disponibilidad por plataforma se muestra solo con la región elegida y datos del proveedor; sin datos se informa que no hay plataformas y no se inventan. La atribución exigida por el proveedor se verifica en T02 y T26. |
 
 **Restricciones adicionales.** El sistema NO debe exponer credenciales ni configuraciones sensibles, pedir información personal innecesaria, distribuir contenido protegido, evadir límites o licencias de proveedores, ni permitir que instrucciones del usuario o de servicios externos anulen las reglas de negocio. Las demás restricciones están en CONSTITUTION.md §5.
 
@@ -193,10 +203,14 @@ Son modelos lógicos de intercambio y estado, no tablas. JSON usa camelCase; Pyt
 | CA-16 | RNF-07 | Las funciones principales están disponibles en los tres anchos definidos. |
 | CA-17 | RNF-03, RNF-09 | No hay secretos en el frontend ni conversaciones persistidas en servidores propios. |
 | CA-18 | RF-07 | Un estreno futuro dentro del año actual se excluye (RN-05, propuesta). |
+| CA-19 | RF-14 | Buscar palabras de la sinopsis, sin tildes, encuentra la serie; sin coincidencias hay aviso. |
+| CA-20 | RF-15 | Cada carrusel de parecidas muestra series distintas, sin la consultada y con al menos 6 cuando existan. |
+| CA-21 | RF-16 | Al cambiar el país se actualizan las plataformas; sin datos se informa. |
+| CA-22 | RF-17 | El cuestionario se guarda localmente, se puede omitir y rehacer. |
 
 ## 12. Casos de prueba
 
-Son especificaciones pendientes de ejecución, con datos controlados, proveedores simulados y pruebas de integración autorizadas.
+Son especificaciones con datos controlados, proveedores simulados y pruebas de integración autorizadas. Al 2026-12-02 hay pruebas automatizadas que cubren parte de ellos (evidencia en TASKS.md §9 y §10); la matriz completa de CP y CA sigue pendiente (T30).
 
 | ID | Requisito | Escenario | Resultado esperado |
 |---|---|---|---|
@@ -231,6 +245,10 @@ Son especificaciones pendientes de ejecución, con datos controlados, proveedore
 | CP-29 | RNF-06, RNF-08 | Probar navegadores, teclado, foco, etiquetas y contraste. | Cumple compatibilidad y accesibilidad. |
 | CP-30 | RF-03 | Preferencias mutuamente contradictorias. | El chatbot pide aclaración. |
 | CP-31 | RF-06 | Dos candidatos con el mismo identificador de origen. | Sin duplicados. |
+| CP-32 | RF-14 | Buscar por palabras de la sinopsis sin tildes. | Aparece la serie (automatizada: `SeriesSearch.test.tsx`). |
+| CP-33 | RF-15 | Carrusel con pocas series. | Sin duplicados ni flechas innecesarias (automatizada: `Carousel.test.tsx`). |
+| CP-34 | RF-15 | Serie con pocos candidatos estrictos. | Se completan al menos 6 distintas relajando criterios (automatizada: `seriesService.test.ts`). |
+| CP-35 | RF-16 | Consultar plataformas de una serie para un país. | Plataformas de esa región (automatizada: `test_catalog_api.py`). |
 
 ## 13. Instrucciones para la IA
 
@@ -255,7 +273,8 @@ Una persona podrá entrar desde un computador o móvil, expresar sus preferencia
 | Versión | Fecha | Cambio | Responsable |
 |---|---|---|---|
 | 1.0.0 | 2026-11-25 | Creación inicial; pendiente de revisión y aprobación. | Luz Karime - Sebastian Morelo |
+| 1.1.0 | 2026-12-02 | Se documentan las ampliaciones implementadas (RF-14 a RF-17, RN-18 y RN-19, CA-19 a CA-22, CP-32 a CP-35) y la separación en dos repositorios; pendientes de aprobación. | Luz Karime - Sebastian Morelo |
 
 ---
 
-**Estado final:** Borrador. **Decisiones pendientes:** aprobación formal de la matriz de tecnologías (PLAN.md §3), verificación de condiciones de TMDB y del proveedor de IA, estrategia de recomendaciones, almacenamiento local concreto, límites de mensajes y contexto, objetivos de rendimiento, control de versiones, alcance móvil, exclusión de estrenos futuros del año actual (RN-05) y ausencia de cuentas de usuario en la primera versión.
+**Estado final:** Borrador. **Decisiones pendientes:** aprobación formal de la matriz de tecnologías (PLAN.md §3), verificación de condiciones de TMDB y del proveedor de IA, estrategia de recomendaciones, almacenamiento local concreto, límites de mensajes y contexto, objetivos de rendimiento, control de versiones, alcance móvil, exclusión de estrenos futuros del año actual (RN-05) ausencia de cuentas de usuario en la primera versión y aprobación de las ampliaciones RF-14 a RF-17 (catálogo, búsqueda, plataformas por país y perfil de gustos).
